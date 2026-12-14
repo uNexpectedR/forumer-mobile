@@ -54,6 +54,7 @@ next-env.d.ts
 *.jks
 /android/ForumerMobile.apk
 /android/LogosForumer.apk
+/android/Forumer-*.apk
 
 # Phone link written by npm run dev
 /.phone-origin
@@ -64,3 +65,7 @@ next-env.d.ts
 /native/build/
 *.o
 /native/third_party/src/
+
+# The phone storage node, built by native/storage/build-libstorage.sh
+/native/storage/lib/
+/native/storage/PROVENANCE

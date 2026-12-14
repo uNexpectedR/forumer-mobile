@@ -2,10 +2,10 @@
 <html lang="en" data-theme="dark">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     <meta name="forumer-token" content="__FORUMER_TOKEN__" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'" />
-    <title>Logos Forumer</title>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob:; media-src blob:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'" />
+    <title>Forumer</title>
     <link rel="icon" href="/logo.png" />
     <style>
       @font-face { font-family: "Chakra Petch"; src: url("/fonts/ChakraPetch-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
@@ -13,367 +13,405 @@
       @font-face { font-family: "Chakra Petch"; src: url("/fonts/ChakraPetch-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: swap; }
       @font-face { font-family: "Chakra Petch"; src: url("/fonts/ChakraPetch-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
       @font-face { font-family: "Share Tech Mono"; src: url("/fonts/ShareTechMono-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+
+      /* Forumer's palette, dark and light, as on desktop. */
       :root {
-        --bg: #08080e; --sidebar: #0b0a13; --surface: #0e0d18; --field: #12111e; --raised: #17162a; --active: #1a1930; --hover: #141324;
-        --border: #1f1d33; --border-soft: #171628; --border-strong: #2c2a47;
-        --text: #e8eaf4; --text-body: #cdd0de; --text2: #a2a5bd; --text3: #8487a1;
-        --accent: #2be4d3; --inverse-text: #05060b; --live: #3cf0a0; --sending: #ffc24b; --failed: #ff5470; --scrim: rgba(5, 4, 10, 0.72);
+        --bg: #08080e; --surface: #0f0e19; --card: #12111e; --field: #161526; --raised: #1b1a2e; --hover: #1f1d35;
+        --border: #1f1d33; --border-soft: #191829; --border-strong: #2c2a47;
+        --text: #eceef7; --text-body: #cdd0de; --text2: #a2a5bd; --text3: #7f829c;
+        --accent: #2be4d3; --accent-soft: rgba(43, 228, 211, 0.12); --inverse-text: #05060b;
+        --live: #3cf0a0; --sending: #ffc24b; --failed: #ff5470; --scrim: rgba(5, 4, 10, 0.66);
+        --shadow: 0 10px 30px rgba(0, 0, 0, 0.45); --seg-on: #29274a;
         color-scheme: dark;
       }
       [data-theme="light"] {
-        --bg: #f6f7fb; --sidebar: #eef0f6; --surface: #ffffff; --field: #ffffff; --raised: #e8eaf3; --active: #e3e6f1; --hover: #eceef6;
-        --border: #dcdfeb; --border-soft: #e8eaf2; --border-strong: #c7cbdb;
-        --text: #0b0c14; --text-body: #262838; --text2: #4c4f66; --text3: #62657d;
-        --accent: #00807a; --inverse-text: #ffffff; --live: #0f7a4a; --sending: #a35a00; --failed: #c0233f; --scrim: rgba(11, 12, 20, 0.4);
+        --bg: #f4f5f9; --surface: #ffffff; --card: #ffffff; --field: #eef0f6; --raised: #e8eaf3; --hover: #e3e6f1;
+        --border: #dcdfeb; --border-soft: #e9ebf3; --border-strong: #c7cbdb;
+        --text: #0b0c14; --text-body: #262838; --text2: #4c4f66; --text3: #6a6d85;
+        --accent: #00807a; --accent-soft: rgba(0, 128, 122, 0.1); --inverse-text: #ffffff;
+        --live: #0f7a4a; --sending: #a35a00; --failed: #c0233f; --scrim: rgba(11, 12, 20, 0.38);
+        --shadow: 0 10px 30px rgba(20, 24, 40, 0.14); --seg-on: #ffffff;
         color-scheme: light;
       }
-      * { box-sizing: border-box; }
+
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
       html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); }
-      body { font: 15px/1.45 "Chakra Petch", sans-serif; display: flex; flex-direction: column; overflow: hidden; }
-      button, input, textarea { font: inherit; color: inherit; }
-      button { border: 0; background: transparent; border-radius: 3px; min-height: 40px; padding: 0 12px; }
-      button.primary { background: var(--accent); color: var(--inverse-text); font-weight: 600; }
-      button.ghost { color: var(--text2); }
+      body { font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
+      button, input, textarea, select { font: inherit; color: inherit; }
+      button { border: 0; background: transparent; cursor: pointer; }
       button:disabled { opacity: 0.45; }
-      .shell { flex: 1; min-height: 0; display: flex; overflow: hidden; }
-      aside {
-        width: 280px; flex: none; background: var(--sidebar); border-right: 1px solid var(--border);
-        display: flex; flex-direction: column; min-height: 0; overflow: hidden;
-      }
-      .word { display: flex; align-items: baseline; gap: 8px; padding: 18px 20px 0; }
-      .word strong { font-size: 18px; font-weight: 600; }
-      .logo { width: 28px; height: 28px; flex: none; align-self: center; border-radius: 6px; }
-      .brand { display: flex; align-items: center; gap: 8px; padding: 0 4px; min-height: 44px; color: var(--text); }
-      .ver { font-family: "Share Tech Mono", monospace; font-size: 11px; color: var(--text3); }
-      .search {
-        margin: 22px 14px 0; height: 44px; display: flex; align-items: center; gap: 10px;
-        background: var(--field); border: 1px solid var(--border-strong); border-radius: 4px; padding: 0 12px;
-      }
-      .search:focus-within { border-color: var(--accent); }
-      .search input { flex: 1; border: 0; background: transparent; outline: none; min-width: 0; }
-      .conn { display: flex; gap: 8px; align-items: center; padding: 18px 22px 8px; color: var(--text3); font-family: "Share Tech Mono", monospace; font-size: 12px; }
-      .dot { width: 7px; height: 7px; border-radius: 4px; background: var(--sending); flex: none; }
-      .dot.live { background: var(--live); }
-      nav { padding: 8px 14px; flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
-      .nav-label { margin: 16px 10px 6px; font-weight: 500; }
-      .nav {
-        width: 100%; text-align: left; color: var(--text2); display: flex; align-items: center; gap: 10px; padding: 0 10px;
-      }
-      .nav.active { background: var(--active); color: var(--text); }
-      .nav small { margin-left: auto; font-family: "Share Tech Mono", monospace; color: var(--text3); }
-      .hint { margin: 0 10px 8px; color: var(--text3); font-size: 13px; }
-      .account {
-        margin: 8px 14px 14px; flex: none; min-height: 56px; display: flex; align-items: center; gap: 8px;
-        background: var(--field); border: 1px solid var(--border-strong); border-radius: 4px; padding: 8px;
-      }
-      .avatar { width: 32px; height: 32px; border-radius: 3px; background: var(--raised); border: 1px solid var(--border-strong); display: grid; place-items: center; font-weight: 600; flex: none; }
-      .persona { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; min-height: 40px; padding: 0; background: transparent; text-align: left; color: inherit; }
-      .who { min-width: 0; flex: 1; }
-      .who b, .who span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .who span { font-family: "Share Tech Mono", monospace; font-size: 11px; color: var(--text3); font-weight: 400; }
-      main { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
-      .page { padding: 28px 20px 88px; }
-      .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
-      h1 { margin: 0; font-size: 40px; line-height: 1; letter-spacing: -0.9px; font-weight: 700; }
-      .sub { margin: 10px 0 0; color: var(--text2); font-size: 16px; max-width: 36rem; }
-      .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 28px 0 8px; }
-      .chip { background: var(--raised); border: 1px solid var(--border-strong); border-radius: 3px; color: var(--text2); min-height: 32px; }
-      .chip.selected { background: var(--accent); color: var(--inverse-text); border-color: transparent; }
-      .filter { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; color: var(--text3); font-family: "Share Tech Mono", monospace; font-size: 12px; margin-bottom: 8px; }
-      .feeds { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; }
-      .feeds > * { min-width: 0; }
-      .col-head { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-      .col-head b { font-weight: 600; }
-      .col-head span, .meta { font-family: "Share Tech Mono", monospace; font-size: 12px; color: var(--text3); }
-      .rule { height: 1px; background: var(--border); }
-      .empty { margin: 20px 0 0; color: var(--text3); }
-      .topic { width: 100%; text-align: left; padding: 16px 0; border-bottom: 1px solid var(--border-soft); border-radius: 4px; display: block; }
-      .topic h2 { overflow-wrap: anywhere; margin: 0 0 6px; font-size: 17px; font-weight: 500; line-height: 1.15; }
-      .topic p { margin: 0; color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .topic .meta { margin-top: 6px; }
-      .crumb { font-family: "Share Tech Mono", monospace; font-size: 13px; color: var(--text2); background: none; padding: 0; min-height: 0; }
-      .thread-title { overflow-wrap: anywhere; margin: 14px 0; font-size: 32px; line-height: 1.05; letter-spacing: -0.6px; font-weight: 700; }
-      .body { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text-body); font-size: 17px; line-height: 1.45; }
-      .reply { padding: 16px 0; border-bottom: 1px solid var(--border-soft); }
-      .nested { margin-left: 16px; border-left: 1px solid var(--border); padding-left: 12px; }
-      .composer, .sheet {
-        background: var(--surface); border: 1px solid var(--border-strong); border-radius: 4px; padding: 16px; margin-top: 16px;
-      }
-      .sheet { position: fixed; z-index: 30; left: 50%; top: 24px; transform: translateX(-50%); width: min(560px, calc(100% - 24px)); max-height: calc(100vh - 48px); overflow: auto; }
-      label { display: block; margin: 12px 0 6px; color: var(--text2); font-size: 13px; }
-      input[type="text"], input[type="search"], input[type="password"], textarea {
-        width: 100%; background: var(--field); border: 1px solid var(--border-strong); border-radius: 4px; padding: 10px 12px; outline: none;
-      }
-      textarea { min-height: 120px; resize: vertical; }
-      input:focus, textarea:focus { border-color: var(--accent); }
-      .error { color: var(--failed); }
-      .scrim { position: fixed; inset: 0; background: var(--scrim); z-index: 15; }
-      .drawer-scrim { display: none; position: fixed; inset: 0; background: var(--scrim); z-index: 19; }
-      .drawer-scrim.open { display: block; }
-      .close-drawer { display: none; margin-left: auto; width: 40px; height: 40px; padding: 0; font-size: 22px; color: var(--text2); }
-      .topbar {
-        display: none; flex: none; z-index: 12; align-items: center; gap: 4px;
-        height: 56px; padding: 0 16px 0 4px; background: var(--bg); border-bottom: 1px solid var(--border);
-      }
-      .topbar strong { font-size: 18px; font-weight: 600; letter-spacing: -0.2px; }
-      .menu {
-        display: none; width: 44px; height: 44px; padding: 0; background: transparent; border: 0;
-        flex-direction: column; justify-content: center; align-items: center; gap: 5px;
-      }
-      .menu span { display: block; width: 18px; height: 2px; background: var(--text); border-radius: 1px; }
-      .soon { color: var(--text2); max-width: 36rem; }
-      body.locked .topbar, body.locked .shell, body.locked .drawer-scrim { display: none !important; }
-      #login { position: fixed; inset: 0; z-index: 40; overflow: auto; background: var(--bg); padding: 48px 24px 64px; }
-      #login[hidden] { display: none !important; }
-      #login .card { width: min(440px, 100%); margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
-      #login h2 { margin: 12px 0 0; font-size: 22px; font-weight: 600; }
-      #login .links { display: flex; flex-wrap: wrap; gap: 4px 16px; }
-      #login .links button { min-height: 32px; padding: 0; color: var(--text2); }
-      @media (min-width: 960px) {
-        .page { padding: 56px 64px 64px; }
-        h1 { font-size: 44px; }
-        .thread-title { font-size: 38px; }
-        .feeds { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 48px; }
-      }
-      @media (max-width: 859px) {
-        .topbar, .menu { display: flex; }
-        .close-drawer { display: block; }
-        .word { align-items: center; padding-top: 10px; }
-        .menu { place-items: center; }
-        aside { position: fixed; z-index: 20; top: 0; bottom: 0; height: auto; transform: translateX(-105%); transition: transform 0.16s ease; padding-top: 8px; }
-        aside.open { transform: none; }
-        .page { padding-top: 20px; }
-        .shell { min-height: 0; }
-        .sheet { left: 0; right: 0; top: 0; bottom: 0; transform: none; width: auto; max-height: none; border-radius: 0; border: 0; margin: 0; padding: 20px 20px calc(24px + env(safe-area-inset-bottom)); }
-      }
+      h1, h2, h3, .display { font-family: "Chakra Petch", system-ui, sans-serif; letter-spacing: -0.01em; }
+      .mono { font-family: "Share Tech Mono", ui-monospace, monospace; }
+      .selectable, .body, .post-title { -webkit-user-select: text; user-select: text; }
+      svg.i { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+      /* ── App frame ── */
+      #app { position: fixed; inset: 0; display: flex; flex-direction: column; }
+      #view { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+      .page { max-width: 680px; margin: 0 auto; padding: 18px 18px 120px; }
+      .page.thread { padding-bottom: 24px; }
+
+      /* Big title row with round icon buttons, as in the reference. */
+      .titlebar { display: flex; align-items: flex-start; gap: 10px; margin: 6px 0 4px; }
+      .titlebar .t { flex: 1; min-width: 0; }
+      .titlebar h1 { margin: 0; font-size: 34px; line-height: 1.1; font-weight: 700; overflow-wrap: anywhere; }
+      .switcher { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; padding: 0; color: var(--text2); font-size: 14px; font-weight: 500; }
+      .switcher svg { width: 16px; height: 16px; }
+      .round { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--border-soft); color: var(--text); flex: none; }
+      .round:active { background: var(--hover); }
+      .sub { color: var(--text2); margin: 4px 0 14px; font-size: 14px; }
+
+      .searchbox { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--border-soft); border-radius: 14px; padding: 0 12px; margin: 10px 0 6px; }
+      .searchbox input { flex: 1; border: 0; background: transparent; outline: none; padding: 12px 0; }
+
+      .section-head { display: flex; align-items: center; justify-content: space-between; margin: 20px 2px 10px; }
+      .section-head b { font-family: "Chakra Petch", sans-serif; font-size: 17px; }
+      .section-head span, .section-head button { color: var(--text3); font-size: 13px; }
+
+      .pills { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: none; }
+      .pills::-webkit-scrollbar { display: none; }
+      .pill { flex: none; height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--border-strong); background: transparent; color: var(--text2); font-size: 13.5px; font-weight: 500; white-space: nowrap; }
+      .pill.on { background: var(--text); border-color: var(--text); color: var(--bg); }
+      .pill.accent { background: var(--accent); border-color: var(--accent); color: var(--inverse-text); }
+
+      .btn { height: 36px; padding: 0 16px; border-radius: 999px; font-weight: 600; font-size: 14px; }
+      .btn.solid { background: var(--text); color: var(--bg); }
+      .btn.accent { background: var(--accent); color: var(--inverse-text); }
+      .btn.line { border: 1.5px solid var(--border-strong); color: var(--text); }
+      .btn.big { height: 48px; width: 100%; font-size: 15px; }
+      .btn.danger { color: var(--failed); border: 1.5px solid var(--border-strong); }
+      .linkbtn { color: var(--accent); font-weight: 500; padding: 6px 0; }
+
+      /* ── Cards ── */
+      .card { background: var(--card); border: 1px solid var(--border-soft); border-radius: 20px; padding: 14px 16px; margin: 0 0 10px; }
+      button.card { display: block; width: 100%; text-align: left; }
+      button.card:active { background: var(--hover); }
+      .who { display: flex; align-items: center; gap: 10px; min-width: 0; }
+      .who .names { min-width: 0; flex: 1; }
+      .who .name { font-weight: 600; font-size: 14.5px; display: flex; align-items: center; gap: 6px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+      .who .meta { color: var(--text3); font-size: 12.5px; }
+      .avatar { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex: none; font: 700 14px "Chakra Petch", sans-serif; color: #fff; }
+      .avatar.sm { width: 30px; height: 30px; font-size: 11px; }
+      .avatar.lg { width: 76px; height: 76px; font-size: 26px; }
+      .avatar.anon { background: var(--raised); color: var(--text2); }
+      .avatar.forum { border-radius: 14px; background: var(--raised); color: var(--text); }
+      .tag { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+      .tag.warn { background: rgba(255, 194, 75, 0.14); color: var(--sending); }
+      .post-title { font: 600 17px/1.3 "Chakra Petch", sans-serif; margin: 10px 0 4px; color: var(--text); overflow-wrap: anywhere; }
+      .excerpt { color: var(--text-body); margin: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+      .body { color: var(--text-body); white-space: pre-wrap; overflow-wrap: anywhere; margin: 8px 0 0; }
+      .foot { display: flex; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+      .chip { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px; border-radius: 999px; background: var(--field); color: var(--text2); font-size: 13px; }
+      .chip svg { width: 16px; height: 16px; }
+      .chip.hash { background: transparent; border: 1px solid var(--border); }
+      .more { margin-left: auto; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: var(--text3); }
+      .unread-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); flex: none; }
+      .card.fresh, .nested.fresh { border-color: var(--accent); }
+      .nested.fresh { border-left-color: var(--accent); }
+      .backbar .badge { flex: none; }
+
+      .media { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin: 12px 0 0; border-radius: 16px; overflow: hidden; }
+      .media.one { grid-template-columns: 1fr; }
+      .media figure { margin: 0; background: var(--field); min-height: 120px; position: relative; display: flex; flex-direction: column; }
+      .media img { width: 100%; height: 100%; object-fit: cover; display: block; max-height: 360px; }
+      .media .ph { flex: 1; display: grid; place-items: center; color: var(--text3); }
+      .media .ph svg { width: 34px; height: 34px; }
+      .media figcaption { position: absolute; left: 8px; bottom: 8px; right: 8px; font-size: 11px; color: #fff; background: rgba(0, 0, 0, 0.55); padding: 4px 8px; border-radius: 8px; backdrop-filter: blur(4px); }
+
+      .media figure { cursor: pointer; }
+      .media figure.video .ph svg { width: 46px; height: 46px; color: var(--accent); }
+
+      /* Full picture / video viewer. */
+      .viewer { position: fixed; inset: 0; z-index: 70; background: #000; display: flex; flex-direction: column; color: #fff; animation: fade 0.15s ease; }
+      .viewer .vbar { display: flex; align-items: center; gap: 10px; padding: calc(10px + env(safe-area-inset-top)) 12px 10px; }
+      .viewer .vbar .grow { flex: 1; font-size: 14px; color: rgba(255, 255, 255, 0.8); }
+      .viewer .vbar button { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgba(255, 255, 255, 0.12); }
+      .viewer .vbody { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; padding-bottom: env(safe-area-inset-bottom); }
+      .viewer .vbody img, .viewer .vbody video { max-width: 100%; max-height: 100%; min-width: 0; object-fit: contain; display: block; }
+      .viewer .vnote { margin: 0; padding: 12px 20px calc(14px + env(safe-area-inset-bottom)); text-align: center; font-size: 13px; color: rgba(255, 255, 255, 0.6); }
+      .viewer .vempty { display: flex; flex-direction: column; align-items: center; gap: 10px; color: rgba(255, 255, 255, 0.6); text-align: center; padding: 0 32px; }
+      .viewer .vempty svg { width: 40px; height: 40px; }
+      .viewer .vempty p { margin: 0; font-size: 14px; }
+      @keyframes fade { from { opacity: 0; } }
+
+      /* Following: the followed domains as a row of round tags. */
+      .stories { display: flex; gap: 12px; overflow-x: auto; padding: 4px 2px 8px; scrollbar-width: none; }
+      .stories::-webkit-scrollbar { display: none; }
+      .story { flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 62px; color: var(--text2); font-size: 11px; }
+      .story .ring { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--border-strong); font: 700 16px "Chakra Petch", sans-serif; color: var(--text); background: var(--surface); }
+      .story.on .ring { border-color: var(--accent); color: var(--accent); }
+      .story span { max-width: 62px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+      .empty { text-align: center; color: var(--text3); padding: 36px 12px; }
+      .empty svg { width: 40px; height: 40px; margin-bottom: 8px; opacity: 0.7; }
+      .notice { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 16px; padding: 12px 14px; margin: 0 0 12px; color: var(--text2); font-size: 14px; }
+      .notice.toast { position: fixed; left: 50%; transform: translateX(-50%); top: calc(12px + env(safe-area-inset-top)); width: min(560px, calc(100% - 32px)); z-index: 60; box-shadow: var(--shadow); color: var(--text); }
+      .error { color: var(--failed); font-size: 13.5px; min-height: 0; margin: 6px 0; }
+      .error:empty { display: none; }
+      .hint { color: var(--text3); font-size: 12.5px; margin: 6px 2px; }
+      .status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text3); }
+      .status .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text3); }
+      .status .dot.live { background: var(--live); box-shadow: 0 0 0 3px rgba(60, 240, 160, 0.15); }
+
+      /* ── Thread ── */
+      .backbar { display: flex; align-items: center; gap: 10px; margin: 4px 0 12px; }
+      .backbar .crumb { flex: 1; min-width: 0; color: var(--text2); font-size: 14px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+      .thread-title { font: 700 26px/1.2 "Chakra Petch", sans-serif; margin: 14px 0 6px; overflow-wrap: anywhere; }
+      .replies-head { margin: 22px 2px 10px; font: 600 16px "Chakra Petch", sans-serif; }
+      .reply { padding: 12px 14px; }
+      .reply .body { margin-top: 6px; }
+      .nested { margin: 10px 0 0 14px; padding-left: 12px; border-left: 2px solid var(--border); }
+      .replyto { color: var(--accent); font-size: 13px; font-weight: 600; padding: 6px 0 0; }
+      .replying { outline: 2px solid var(--accent); outline-offset: -1px; }
+
+      /* Reply bar stays at the bottom of the thread, above the keyboard. */
+      .composebar { flex: none; background: var(--surface); border-top: 1px solid var(--border-soft); padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); }
+      .composebar .inner { max-width: 680px; margin: 0 auto; }
+      /* One line, whatever the screen width or text size: the signing hint
+         gives way (ellipsis) before anything wraps. */
+      .composebar .ctx { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text3); padding: 0 4px 6px; min-width: 0; white-space: nowrap; }
+      .composebar .ctx button { color: var(--text2); font-size: 12.5px; padding: 0; flex: none; white-space: nowrap; }
+      .composebar .ctx .hint-line { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+      .composebar .ctx .to { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 6px 0 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+      .composebar .ctx .to svg { width: 14px; height: 14px; }
+      .composebar .row { display: flex; align-items: flex-end; gap: 8px; }
+      .composebar textarea { flex: 1; resize: none; max-height: 140px; min-height: 44px; border: 1px solid var(--border-soft); background: var(--field); border-radius: 22px; padding: 11px 16px; outline: none; }
+      .composebar textarea:focus { border-color: var(--accent); }
+      .send { width: 44px; height: 44px; border-radius: 50%; background: var(--accent); color: var(--inverse-text); display: grid; place-items: center; flex: none; }
+      .as { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 10px; border-radius: 999px; background: var(--field); color: var(--text2) !important; flex: none; white-space: nowrap; }
+
+      /* ── Bottom tab bar and the floating button ── */
+      .tabs { flex: none; display: flex; justify-content: space-around; background: var(--surface); border-top: 1px solid var(--border-soft); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+      .tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; color: var(--text3); font-size: 11px; font-weight: 500; position: relative; }
+      .tab.on { color: var(--text); }
+      .tab.on svg { stroke-width: 2.2; }
+      .tab .badge { position: absolute; top: 2px; left: calc(50% + 6px); }
+      .badge { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--accent); color: var(--inverse-text); font: 700 10.5px/18px system-ui, sans-serif; text-align: center; }
+      .fab { position: fixed; right: max(18px, calc(50% - 340px + 18px)); bottom: calc(84px + env(safe-area-inset-bottom)); width: 60px; height: 60px; border-radius: 50%; background: var(--accent); color: var(--inverse-text); display: grid; place-items: center; box-shadow: var(--shadow); z-index: 20; }
+      .fab svg { width: 26px; height: 26px; stroke-width: 2; }
+      body.typing .tabs, body.typing .fab, body.detail .tabs { display: none; }
+
+      /* ── Bottom sheets ── */
+      .scrim { position: fixed; inset: 0; background: var(--scrim); z-index: 40; animation: fade 0.15s ease; }
+      .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: var(--surface); border-radius: 24px 24px 0 0; padding: 10px 20px calc(20px + env(safe-area-inset-bottom)); max-height: 92%; overflow-y: auto; box-shadow: var(--shadow); animation: up 0.18s ease; max-width: 680px; margin: 0 auto; }
+      .sheet.full { top: 0; max-height: none; border-radius: 0; display: flex; flex-direction: column; padding-top: calc(10px + env(safe-area-inset-top)); }
+      .sheet .grab { width: 40px; height: 4px; border-radius: 4px; background: var(--border-strong); margin: 0 auto 14px; }
+      .sheet h2 { margin: 4px 0 6px; font-size: 22px; }
+      .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; }
+      .sheet-head h2 { margin: 0; font-size: 18px; }
+      .sheet .actions { display: flex; gap: 10px; margin-top: 18px; }
+      .sheet .actions .btn { flex: 1; height: 46px; }
+      .menuitem { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 4px; text-align: left; font-size: 15px; border-bottom: 1px solid var(--border-soft); }
+      .menuitem:last-child { border-bottom: 0; }
+      .menuitem .grow { flex: 1; min-width: 0; }
+      .menuitem .meta { color: var(--text3); font-size: 12.5px; display: block; }
+      @keyframes up { from { transform: translateY(24px); opacity: 0.4; } to { transform: none; opacity: 1; } }
+      @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+      label.f { display: block; margin: 14px 2px 6px; color: var(--text2); font-size: 13px; font-weight: 500; }
+      input.f, textarea.f, select.f { width: 100%; background: var(--field); border: 1px solid var(--border-soft); border-radius: 14px; padding: 12px 14px; outline: none; }
+      input.f:focus, textarea.f:focus { border-color: var(--accent); }
+      textarea.f { min-height: 120px; resize: vertical; }
+      /* New topic: header, who it's signed as, title, text, domains. */
+      .composer { gap: 0; }
+      .composer-head { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; align-items: center; gap: 12px; margin: 0 0 16px; }
+      .composer-head .t { min-width: 0; text-align: center; }
+      .composer-head h2 { margin: 0; font-size: 18px; line-height: 1.2; }
+      .composer-head .where { color: var(--text3); font-size: 12.5px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+      .composer-head .btn { height: 38px; padding: 0 18px; }
+      .composer-who { display: flex; align-items: center; gap: 8px; min-width: 0; margin: 10px 2px 4px; color: var(--text3); font-size: 12.5px; }
+      .composer-who .mono { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+      .composer-title { width: 100%; border: 0; border-bottom: 1px solid var(--border-soft); background: transparent; outline: none; font: 700 22px/1.3 "Chakra Petch", sans-serif; padding: 14px 2px 12px; }
+      .composer-body { width: 100%; border: 0; background: transparent; outline: none; resize: none; min-height: 160px; padding: 12px 2px; color: var(--text-body); flex: 1; }
+      .domains { border-top: 1px solid var(--border-soft); padding-top: 14px; }
+      .domains-label { display: flex; justify-content: space-between; margin: 0 2px 8px; color: var(--text3); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+      .domains-label span:last-child { font-weight: 500; letter-spacing: 0; text-transform: none; }
+      .domain-box { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 46px; padding: 6px 8px; background: var(--field); border: 1px solid var(--border-soft); border-radius: 14px; }
+      .domain-box:focus-within { border-color: var(--accent); }
+      .domain-box input { flex: 1; min-width: 120px; border: 0; background: transparent; outline: none; padding: 6px 4px; }
+      .dchip { display: inline-flex; align-items: center; gap: 2px; height: 30px; padding: 0 4px 0 11px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 13.5px; font-weight: 500; }
+      .dchip button { width: 24px; height: 24px; display: grid; place-items: center; color: inherit; }
+      .dchip svg { width: 14px; height: 14px; }
+      .pills.suggest { margin-top: 10px; }
+      .pills.suggest .pill { height: 30px; padding: 0 12px; font-size: 13px; }
+      .save-row { display: flex; gap: 8px; align-items: center; }
+      .save-row input { flex: 1; min-width: 0; }
+      .save-row .btn { height: 46px; padding: 0 20px; flex: none; }
+
+      /* ── Profile & settings ── */
+      .profile-head { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 8px 0 6px; }
+      .profile-head h2 { margin: 10px 0 2px; font-size: 22px; }
+      .seg { display: flex; background: var(--field); border-radius: 14px; padding: 4px; gap: 4px; }
+      .seg button { flex: 1; height: 38px; border-radius: 10px; color: var(--text2); font-weight: 500; font-size: 14px; }
+      .seg button.on { background: var(--seg-on); color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); }
+      .group { background: var(--card); border: 1px solid var(--border-soft); border-radius: 20px; padding: 4px 16px; margin: 0 0 14px; }
+      .group .menuitem { padding: 14px 0; }
+      .group-label { color: var(--text3); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; margin: 20px 4px 8px; }
+      .phrase { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 10px 0; }
+      .phrase span { background: var(--field); border-radius: 10px; padding: 8px; font-family: "Share Tech Mono", monospace; font-size: 13px; }
+      .phrase span i { color: var(--text3); font-style: normal; margin-right: 6px; }
+
+      /* ── Lock screen ── */
+      #login { position: fixed; inset: 0; z-index: 80; background: var(--bg); overflow-y: auto; }
+      #login .wrap { max-width: 440px; margin: 0 auto; padding: calc(36px + env(safe-area-inset-top)) 22px 40px; }
+      #login .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+      #login .brand img { width: 52px; height: 52px; border-radius: 16px; }
+      #login h1 { font-size: 30px; margin: 0; }
+      #login h2 { font-size: 20px; margin: 22px 0 4px; }
+      #login .links { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin-top: 14px; }
+      #login .check { display: flex; align-items: center; gap: 10px; margin: 14px 2px; color: var(--text2); }
+      #login .check input { width: 20px; height: 20px; accent-color: var(--accent); }
+      #login [hidden], [hidden] { display: none !important; }
+      #login .btn.big { margin-top: 18px; }
     </style>
   </head>
-  <body class="locked">
-    <header class="topbar">
-      <button class="menu" id="menu" type="button" aria-label="Menu"><span></span><span></span><span></span></button>
-      <button class="brand" type="button" data-home aria-label="Home, all posts"><img class="logo" src="/logo.png" alt="" /><strong>Logos Forumer</strong></button>
-    </header>
-    <div class="shell">
-      <aside id="sidebar">
-        <div class="word"><button class="brand" type="button" data-home aria-label="Home, all posts"><img class="logo" src="/logo.png" alt="" /><strong>Logos Forumer</strong></button><span class="ver">v0.16.0</span><button class="close-drawer" id="close-drawer" type="button" aria-label="Close menu">×</button></div>
-        <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search" aria-label="Search posts, domains and people" /></label>
-        <div class="conn"><span class="dot" id="dot"></span><span id="conn">starting…</span></div>
-        <nav id="nav"></nav>
-        <div class="account">
-          <button class="persona" id="persona" type="button" aria-label="Persona settings">
-            <div class="avatar" id="avatar">?</div>
-            <div class="who"><b id="my-label">persona</b><span id="my-persona"></span></div>
-          </button>
-          <button class="ghost" id="theme" type="button" aria-label="Theme">☀</button>
-        </div>
-      </aside>
-      <main><div class="page" id="page"></div></main>
+  <body>
+    <div id="app" hidden>
+      <div id="view"><div class="page" id="page"></div></div>
+      <div id="bottom"></div>
+      <nav class="tabs" id="tabs"></nav>
     </div>
-    <div class="drawer-scrim" id="drawer-scrim"></div>
     <div id="login">
-      <form class="card" id="login-form">
-        <div>
-          <h1>forumer</h1>
-          <p class="sub">a private forum with no accounts on any server. your identity lives only on this device, locked with your password.</p>
-        </div>
+      <form class="wrap" id="login-form" autocomplete="off">
+        <div class="brand"><img src="/logo.png" alt="" /><div><h1>Forumer</h1><div class="hint" style="margin:0">private, serverless forums</div></div></div>
+        <p class="sub">No accounts on any server. Your account lives only on this device, locked with your password, and its 24-word recovery phrase brings it back here or in Forumer on a desktop.</p>
+        <p class="notice" id="login-old" hidden>This version uses Forumer accounts with a 24-word recovery phrase, the same as Forumer on a desktop. The key earlier versions kept on this phone is no longer used: create an account, or restore one from its phrase.</p>
         <div data-login-mode="unlock" hidden>
-          <h2>unlock</h2>
-          <p class="sub" id="login-label"></p>
-          <label for="login-password">password</label>
-          <input id="login-password" type="password" autocomplete="current-password" placeholder="password" />
-          <button class="primary" type="submit" id="login-unlock">unlock</button>
+          <h2>Welcome back</h2>
+          <label class="f" for="login-account">Account</label>
+          <select class="f" id="login-account"></select>
+          <label class="f" for="login-password">Password</label>
+          <input class="f" id="login-password" type="password" autocomplete="current-password" placeholder="Password" />
+          <button class="btn accent big" type="submit" id="login-unlock">Unlock</button>
           <div class="links">
-            <button type="button" data-login-goto="restore">forgot password? restore</button>
-            <button type="button" data-login-goto="create">new account</button>
+            <button class="linkbtn" type="button" data-login-goto="restore">Forgot the password? Restore from the phrase</button>
+            <button class="linkbtn" type="button" data-login-goto="create">Create a new account</button>
           </div>
         </div>
         <div data-login-mode="create">
-          <h2>create an identity</h2>
-          <p class="sub">others only ever see the personas it makes - never the identity itself.</p>
-          <label for="login-name">account name</label>
-          <input id="login-name" type="text" autocomplete="nickname" placeholder="e.g. seminar" />
-          <p class="meta">only you see it</p>
-          <label for="login-create-pw">password</label>
-          <input id="login-create-pw" type="password" autocomplete="new-password" placeholder="password" />
-          <p class="meta">8+ characters</p>
-          <label for="login-create-pw2">repeat password</label>
-          <input id="login-create-pw2" type="password" autocomplete="new-password" placeholder="repeat password" />
-          <p class="meta">there is no password reset. if you forget it, only your recovery key can bring this identity back.</p>
-          <button class="primary" type="submit" id="login-create">create identity</button>
+          <h2>Create an account</h2>
+          <p class="hint">Others only ever see the personas it makes, never the account itself.</p>
+          <label class="f" for="login-name">Account name <span class="hint">(only you see it)</span></label>
+          <input class="f" id="login-name" type="text" autocomplete="off" placeholder="e.g. Main" maxlength="64" />
+          <label class="f" for="login-create-pw">Password <span class="hint">(8+ characters)</span></label>
+          <input class="f" id="login-create-pw" type="password" autocomplete="new-password" placeholder="Password" />
+          <label class="f" for="login-create-pw2">Repeat password</label>
+          <input class="f" id="login-create-pw2" type="password" autocomplete="new-password" placeholder="Repeat password" />
+          <p class="hint">There is no password reset. If you forget it, only the recovery phrase brings the account back.</p>
+          <button class="btn accent big" type="submit" id="login-create">Create account</button>
           <div class="links">
-            <button type="button" data-login-goto="restore">restore from a phrase instead</button>
-            <button type="button" data-login-goto="unlock" id="login-back-unlock">back to unlock</button>
+            <button class="linkbtn" type="button" data-login-goto="restore">Restore from a phrase instead</button>
+            <button class="linkbtn" type="button" data-login-goto="unlock" id="login-back-unlock">Back to unlock</button>
           </div>
         </div>
         <div data-login-mode="restore" hidden>
-          <h2>restore from recovery phrase</h2>
-          <label for="login-phrase">recovery key</label>
-          <input id="login-phrase" type="text" autocomplete="off" spellcheck="false" placeholder="64 hex characters" />
-          <p class="meta">the key backup shows on this phone. it stays on this device.</p>
-          <label for="login-restore-name">account name</label>
-          <input id="login-restore-name" type="text" autocomplete="nickname" placeholder="optional" />
-          <label for="login-restore-pw">new password</label>
-          <input id="login-restore-pw" type="password" autocomplete="new-password" placeholder="password" />
-          <p class="meta">8+ characters</p>
-          <label for="login-restore-pw2">repeat password</label>
-          <input id="login-restore-pw2" type="password" autocomplete="new-password" placeholder="repeat password" />
-          <button class="primary" type="submit" id="login-restore">restore identity</button>
+          <h2>Restore from the recovery phrase</h2>
+          <label class="f" for="login-phrase">Recovery phrase</label>
+          <textarea class="f" id="login-phrase" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="The 24 words, separated by spaces"></textarea>
+          <p class="hint">The phrase from this phone or from Forumer on a desktop: both make the same account.</p>
+          <label class="f" for="login-restore-name">Account name <span class="hint">(optional)</span></label>
+          <input class="f" id="login-restore-name" type="text" autocomplete="off" placeholder="e.g. Main" maxlength="64" />
+          <label class="f" for="login-restore-pw">New password <span class="hint">(8+ characters)</span></label>
+          <input class="f" id="login-restore-pw" type="password" autocomplete="new-password" placeholder="Password" />
+          <label class="f" for="login-restore-pw2">Repeat password</label>
+          <input class="f" id="login-restore-pw2" type="password" autocomplete="new-password" placeholder="Repeat password" />
+          <button class="btn accent big" type="submit" id="login-restore">Restore account</button>
           <div class="links">
-            <button type="button" data-login-goto="create">create a new identity instead</button>
-            <button type="button" data-login-goto="unlock" id="login-restore-back">back to unlock</button>
+            <button class="linkbtn" type="button" data-login-goto="create">Create a new account instead</button>
+            <button class="linkbtn" type="button" data-login-goto="unlock" id="login-restore-back">Back to unlock</button>
           </div>
+        </div>
+        <div data-login-mode="phrase" hidden>
+          <h2>Your recovery phrase</h2>
+          <p class="sub">Write these 24 words down, in order, and keep them somewhere safe. They are the only way back into this account if you forget the password or lose the phone. Anyone who has them can post as you. This is the only time Forumer shows them.</p>
+          <div class="phrase" id="login-phrase-words"></div>
+          <label class="check"><input type="checkbox" id="login-phrase-saved" />I wrote the phrase down</label>
+          <button class="btn accent big" type="button" id="login-phrase-done" disabled>Continue</button>
         </div>
         <p class="error" id="login-error" role="alert"></p>
       </form>
     </div>
     <script>
-      const KEY = "forumer-persona-v1";
-      const VAULT_KEY = "forumer-login-v1";
-      const VAULT_ITER = 100000;
-      const FOLLOW_KEY = "forumer-followed-v1";
+      // The page holds nothing secret. The account lives in the engine behind
+      // the phone's local server: posts are signed there, private forums are
+      // sealed and opened there, and only public things come back here.
+      const OLD_KEYS = ["forumer-persona-v1", "forumer-login-v1", "forumer-followed-v1"];
       const THEME_KEY = "forumer-theme";
+      const PUBLIC = "public";
       const SUGGESTED = ["logosdevs", "lambdabuilders", "testnet-help", "privacy", "tech"];
+      const TABS = [["home", "Home", "home"], ["following", "Following", "hash"], ["forums", "Forums", "layers"], ["replies", "Replies", "bell"], ["profile", "Profile", "user"]];
+      const appEl = document.querySelector("#app");
+      const view = document.querySelector("#view");
       const page = document.querySelector("#page");
-      const sidebar = document.querySelector("#sidebar");
-      const search = document.querySelector("#search");
-      const conn = document.querySelector("#conn");
-      const dot = document.querySelector("#dot");
-      const nav = document.querySelector("#nav");
+      const bottom = document.querySelector("#bottom");
+      const tabsEl = document.querySelector("#tabs");
       const accessToken = document.querySelector('meta[name="forumer-token"]').content;
-      const drawerScrim = document.querySelector("#drawer-scrim");
-      function openDrawer() { sidebar.classList.add("open"); drawerScrim.classList.add("open"); }
-      function closeDrawer() { sidebar.classList.remove("open"); drawerScrim.classList.remove("open"); }
+      let me = null;
       let feed = null;
+      let relay = null;
+      let forum = PUBLIC;
       let screen = "home";
       let openId = null;
       let parentId = null;
       let domain = "";
       let query = "";
+      let searching = false;
       let composer = false;
-      let me = { author: "persona", persona: "" };
-      let copied = "";
+      let sheet = null;
       let historyReady = false;
       let restoring = false;
+      let mutes = new Set();
+      let screenError = "";
+      let replyAs = null;
+      let topicAs = null;
+      let replyDraft = "";
+      const previewUrls = new Map();
+      const previewAsked = new Map();
+      let topicDraft = { title: "", body: "", domains: null };
+      // The alias being typed in Profile, until Save.
+      let aliasDraft = null;
+      // The open picture viewer (previews only on the phone).
+      let viewer = null;
 
       document.documentElement.dataset.theme = localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark";
-      document.querySelector("#theme").textContent = document.documentElement.dataset.theme === "dark" ? "☀" : "☾";
 
-      function hex(bytes) { return [...bytes].map((b) => b.toString(16).padStart(2, "0")).join(""); }
-      function profile() {
-        const saved = localStorage.getItem(KEY);
-        if (saved) {
-          try {
-            const parsed = JSON.parse(saved);
-            if (parsed && /^[0-9a-f]{64}$/.test(parsed.seed)) {
-              if (parsed.disclosure !== "alias" && parsed.disclosure !== "anonymous") parsed.disclosure = "persona";
-              if (typeof parsed.alias !== "string") parsed.alias = "";
-              if (typeof parsed.showFingerprint !== "boolean") parsed.showFingerprint = true;
-              return parsed;
-            }
-          } catch {}
-        }
-        const seed = new Uint8Array(32);
-        crypto.getRandomValues(seed);
-        const next = { seed: hex(seed), disclosure: "persona", alias: "", showFingerprint: true };
-        localStorage.setItem(KEY, JSON.stringify(next));
-        return next;
+      // ── Icons (drawn here, nothing loaded from outside) ───────────────────
+      const ICONS = {
+        home: '<path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/>',
+        hash: '<path d="M9 4 7 20M17 4l-2 16M4.5 9h15M3.5 15h15"/>',
+        layers: '<path d="m12 4 8.5 4.5L12 13 3.5 8.5z"/><path d="m3.5 12.5 8.5 4.5 8.5-4.5"/><path d="m3.5 16.5 8.5 4.5 8.5-4.5"/>',
+        bell: '<path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+        user: '<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
+        search: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
+        more: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
+        compose: '<path d="M12 5v14M5 12h14"/>',
+        back: '<path d="M15 5 8 12l7 7"/>',
+        lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+        globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.7 5.5 3.7 8.5s-1.2 5.9-3.7 8.5c-2.5-2.6-3.7-5.5-3.7-8.5S9.5 6.1 12 3.5z"/>',
+        comment: '<path d="M5 18.5V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H8.5z"/>',
+        send: '<path d="M4.5 12 19.5 5l-4 14-3.5-5.5z"/><path d="m12 13.5 7.5-8.5"/>',
+        chevron: '<path d="m7 10 5 5 5-5"/>',
+        image: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4.5 4 3.5 2.5-2 4.5 3.5"/>',
+        play: '<circle cx="12" cy="12" r="8.5"/><path d="m10 8.5 5.5 3.5-5.5 3.5z"/>',
+        link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+        copy: '<rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/>',
+        mute: '<path d="M4.5 9.5h3l5-4v13l-5-4h-3z"/><path d="m16 9.5 4.5 5M20.5 9.5 16 14.5"/>',
+        leave: '<path d="M14 4.5h3.5a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H14"/><path d="M10 16.5 5.5 12 10 7.5M5.5 12h10"/>',
+        plus: '<circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/>',
+        sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+        moon: '<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>',
+        key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 8.5-8.5M16 7l2.5 2.5M14 9l2 2"/>',
+        clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+        refresh: '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/>',
+        x: '<path d="m6 6 12 12M18 6 6 18"/>',
+      };
+      function icon(name, cls) {
+        const wrap = document.createElement("span");
+        wrap.innerHTML = '<svg class="i ' + (cls || "") + '" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || "") + "</svg>";
+        return wrap.firstChild;
       }
-      let openKey = null;
-      let vaultMeta = null;
-      function bytesToB64(bytes) {
-        let text = "";
-        for (const b of bytes) text += String.fromCharCode(b);
-        return btoa(text);
-      }
-      function b64ToBytes(text) {
-        const raw = atob(text);
-        const out = new Uint8Array(raw.length);
-        for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
-        return out;
-      }
-      function savedProfile() {
-        try {
-          const parsed = JSON.parse(localStorage.getItem(KEY) || "");
-          if (parsed && /^[0-9a-f]{64}$/.test(parsed.seed)) {
-            if (parsed.disclosure !== "alias" && parsed.disclosure !== "anonymous") parsed.disclosure = "persona";
-            if (typeof parsed.alias !== "string") parsed.alias = "";
-            if (typeof parsed.showFingerprint !== "boolean") parsed.showFingerprint = true;
-            return parsed;
-          }
-        } catch {}
-        return null;
-      }
-      function freshProfile() {
-        const seed = new Uint8Array(32);
-        crypto.getRandomValues(seed);
-        return { seed: hex(seed), disclosure: "persona", alias: "", showFingerprint: true };
-      }
-      async function deriveKey(password, salt, iterations) {
-        const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
-        return crypto.subtle.deriveKey(
-          { name: "PBKDF2", salt, iterations, hash: "SHA-256" },
-          base,
-          { name: "AES-GCM", length: 256 },
-          false,
-          ["encrypt", "decrypt"],
-        );
-      }
-      async function writeVault(profileObj, key, meta) {
-        const iv = crypto.getRandomValues(new Uint8Array(12));
-        const ct = new Uint8Array(await crypto.subtle.encrypt(
-          { name: "AES-GCM", iv },
-          key,
-          new TextEncoder().encode(JSON.stringify(profileObj)),
-        ));
-        localStorage.setItem(VAULT_KEY, JSON.stringify({
-          v: 1,
-          kdf: "pbkdf2-sha256",
-          iter: meta.iter,
-          salt: bytesToB64(meta.salt),
-          iv: bytesToB64(iv),
-          ct: bytesToB64(ct),
-          label: meta.label,
-        }));
-        localStorage.setItem(KEY, JSON.stringify(profileObj));
-        openKey = key;
-        vaultMeta = meta;
-      }
-      async function openVault(password) {
-        const raw = localStorage.getItem(VAULT_KEY);
-        if (!raw) throw new Error("this account's files are missing");
-        let vault;
-        try { vault = JSON.parse(raw); } catch { throw new Error("the identity file is damaged or not a Forumer vault"); }
-        if (!vault || vault.v !== 1 || vault.kdf !== "pbkdf2-sha256") throw new Error("the identity file was created by a newer Forumer");
-        try {
-          const salt = b64ToBytes(vault.salt);
-          const key = await deriveKey(password, salt, vault.iter || VAULT_ITER);
-          const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64ToBytes(vault.iv) }, key, b64ToBytes(vault.ct));
-          const profileObj = JSON.parse(new TextDecoder().decode(plain));
-          if (!profileObj || !/^[0-9a-f]{64}$/.test(profileObj.seed)) throw new Error("the identity file is damaged or not a Forumer vault");
-          await writeVault(profileObj, key, { salt, iter: vault.iter || VAULT_ITER, label: vault.label || "Main" });
-          return profileObj;
-        } catch (error) {
-          if (error instanceof Error && /identity file|account's files/.test(error.message)) throw error;
-          throw new Error("wrong password");
-        }
-      }
-      function passwordProblem(password, again) {
-        if (again !== undefined && password !== again) return "the passwords don't match";
-        if (password.length < 8) return "the password must be at least 8 characters";
-        return "";
-      }
-      function save(next) {
-        localStorage.setItem(KEY, JSON.stringify(next));
-        identify();
-        if (openKey && vaultMeta) writeVault(next, openKey, vaultMeta).catch(() => {});
-      }
-      function followed() {
-        try {
-          const parsed = JSON.parse(localStorage.getItem(FOLLOW_KEY) || "[]");
-          return Array.isArray(parsed) ? parsed.filter((item) => typeof item === "string") : [];
-        } catch { return []; }
-      }
-      function setFollowed(list) { localStorage.setItem(FOLLOW_KEY, JSON.stringify(list)); }
+
+      // ── Talking to the phone ──────────────────────────────────────────────
       let bridgeSeq = 0;
       const bridgeWaiting = new Map();
       window.__forumerDone = (id, raw) => {
@@ -402,31 +440,40 @@
       async function getJson(url, options) {
         const response = await api(url, options);
         const data = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(data.error || "The phone could not finish that.");
+        if (!response.ok) {
+          const error = new Error(data.error || "The phone could not finish that.");
+          error.status = response.status;
+          throw error;
+        }
         return data;
       }
+      function post(url, body) {
+        return getJson(url, { method: "POST", body: JSON.stringify(body || {}) });
+      }
+      // Copies through the app, which marks invite links sensitive so
+      // Android 13+ doesn't show them in its clipboard preview.
+      function copyText(text, sensitive) {
+        if (window.ForumerMobile && typeof ForumerMobile.copy === "function") {
+          ForumerMobile.copy(text, !!sensitive);
+          return Promise.resolve();
+        }
+        return navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject(new Error("no clipboard"));
+      }
+      // Keeps the lock screen and the recovery phrase out of screenshots and
+      // the recent-apps preview.
+      function secureScreen(on) {
+        if (window.ForumerMobile && typeof ForumerMobile.secureScreen === "function") ForumerMobile.secureScreen(!!on);
+      }
+
+      // ── Small helpers ─────────────────────────────────────────────────────
       function ago(ms) {
-        const s = Math.max(0, (Date.now() - ms) / 1000);
         if (!ms) return "";
+        const s = Math.max(0, (Date.now() - ms) / 1000);
         if (s < 60) return "now";
         if (s < 3600) return Math.floor(s / 60) + "m";
         if (s < 86400) return Math.floor(s / 3600) + "h";
         if (s < 7 * 86400) return Math.floor(s / 86400) + "d";
         return new Date(ms).toLocaleDateString(undefined, { day: "2-digit", month: "short" });
-      }
-      function repliesFor(id) { return ((feed && feed.replies) || []).filter((reply) => reply.root === id); }
-      function domainsText(domains) { return (domains || []).length ? "#" + domains.join(" #") : ""; }
-      function matches(topic) {
-        if (domain && !(topic.domains || []).includes(domain)) return false;
-        const text = query.trim().toLowerCase().replace(/^#/, "");
-        if (!text) return true;
-        return (topic.title + " " + topic.body + " " + topic.author + " " + (topic.domains || []).join(" ")).toLowerCase().includes(text);
-      }
-      function allTopics() { return ((feed && feed.topics) || []).filter(matches); }
-      function knownDomains() {
-        const seen = [];
-        for (const topic of (feed && feed.topics) || []) for (const name of topic.domains || []) if (!seen.includes(name)) seen.push(name);
-        return seen;
       }
       function el(tag, className, text) {
         const node = document.createElement(tag);
@@ -434,268 +481,1091 @@
         if (text != null) node.textContent = text;
         return node;
       }
-      function mineTopics() {
-        const persona = me.persona;
-        if (!persona) return [];
-        return ((feed && feed.topics) || []).filter((topic) => (topic.author || "").includes(persona));
+      function button(content, className, onClick, label) {
+        const node = el("button", className || "");
+        node.type = "button";
+        if (typeof content === "string") node.textContent = content;
+        else if (content) node.append(content);
+        if (label) node.setAttribute("aria-label", label);
+        node.addEventListener("click", (event) => { event.stopPropagation(); onClick(event); });
+        return node;
       }
+      function roundButton(name, label, onClick) {
+        return button(icon(name), "round", onClick, label);
+      }
+      function size(bytes) {
+        if (bytes >= 1048576) return (bytes / 1048576).toFixed(1) + " MB";
+        if (bytes >= 1024) return Math.round(bytes / 1024) + " KB";
+        return bytes + " B";
+      }
+      function forumName(id) {
+        if (id === PUBLIC) return "Public";
+        const found = me && (me.forums || []).find((f) => f.id === id);
+        return found ? found.name : "Private forum";
+      }
+      function isMuted(item) { return !!(item.persona && mutes.has(item.persona) && !item.mine); }
+      function repliesFor(id) { return ((feed && feed.replies) || []).filter((reply) => reply.root === id); }
+      function matches(topic) {
+        if (isMuted(topic)) return false;
+        if (domain && !(topic.domains || []).includes(domain)) return false;
+        const text = query.trim().toLowerCase().replace(/^#/, "");
+        if (!text) return true;
+        return (topic.title + " " + topic.body + " " + topic.author + " " + (topic.domains || []).join(" ")).toLowerCase().includes(text);
+      }
+      function knownDomains() {
+        const seen = [];
+        for (const topic of (feed && feed.topics) || []) for (const name of topic.domains || []) if (!seen.includes(name)) seen.push(name);
+        return seen;
+      }
+      function followed() { return (me && me.followed) || []; }
+      function isPending(id) { return !!(feed && Array.isArray(feed.pending) && feed.pending.includes(id)); }
+      function disclosureLabel(d) {
+        if (d === "alias") return me && me.alias ? me.alias : "alias";
+        if (d === "anonymous") return "anonymous";
+        return "persona";
+      }
+      function unreadIn(id) {
+        const u = feed && feed.unread;
+        if (!u) return 0;
+        return id ? u.byForum[id] || 0 : u.total || 0;
+      }
+      function unreadSet() { return new Set((feed && feed.unread && feed.unread.ids) || []); }
+
+      // A persona's avatar: a colour and two letters from its fingerprint, so
+      // the same persona looks the same everywhere. Anonymous posts get none.
+      function avatar(item, cls) {
+        const node = el("div", "avatar " + (cls || ""));
+        const persona = item.persona || "";
+        if (!persona) { node.classList.add("anon"); node.textContent = "?"; return node; }
+        let h = 0;
+        for (const ch of persona) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+        node.style.background = "hsl(" + (h % 360) + " 55% 42%)";
+        const alias = authorName(item);
+        const name = alias.startsWith("fr:") ? persona.slice(3, 5) : alias.slice(0, 2);
+        node.textContent = name.toUpperCase();
+        return node;
+      }
+      function authorName(item) {
+        if (!item.persona) return "Anonymous";
+        // The engine shows an alias as "name · fr:XXXX-XXXX".
+        const a = item.author || item.persona;
+        const alias = a.replace(/\s*·\s*fr:[0-9A-Z]{4}-[0-9A-Z]{4}\s*$/, "");
+        return alias || item.persona;
+      }
+
+      // ── Links (src/qml/links.js in Forumer) ───────────────────────────────
+      const LINK_PREFIX = "basecamp://intent/forumer.open?p=";
+      const B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+      function b64urlEncode(s) {
+        let out = "";
+        for (let i = 0; i < s.length; i += 3) {
+          const a = s.charCodeAt(i), b = s.charCodeAt(i + 1), c = s.charCodeAt(i + 2);
+          const n = (a << 16) | ((b || 0) << 8) | (c || 0);
+          out += B64[(n >> 18) & 63] + B64[(n >> 12) & 63];
+          if (i + 1 < s.length) out += B64[(n >> 6) & 63];
+          if (i + 2 < s.length) out += B64[n & 63];
+        }
+        return out;
+      }
+      function b64urlDecode(s) {
+        s = s.replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
+        let out = "", bits = 0, value = 0;
+        for (const ch of s) {
+          const v = B64.indexOf(ch);
+          if (v < 0) return null;
+          value = (value << 6) | v;
+          bits += 6;
+          if (bits >= 8) { bits -= 8; out += String.fromCharCode((value >> bits) & 255); }
+        }
+        return out;
+      }
+      function normalizeDomain(raw) {
+        if (typeof raw !== "string") return "";
+        let clean = "", dash = false;
+        for (const ch of raw) {
+          if (" \t\n-_".includes(ch)) dash = clean.length > 0;
+          else if (/[A-Za-z0-9]/.test(ch)) { if (dash) clean += "-"; dash = false; clean += ch.toLowerCase(); }
+        }
+        return clean.length >= 2 && clean.length <= 32 ? clean : "";
+      }
+      function linkParams(p) {
+        if (!p || typeof p !== "object") return null;
+        if (typeof p.invite === "string" && /^[A-Za-z0-9_-]{43}$/.test(p.invite)) {
+          let name = typeof p.name === "string" ? p.name.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim() : "";
+          if (name.length > 64) name = name.substring(0, 64).trim();
+          return { kind: "invite", key: p.invite, name: name || "Private forum" };
+        }
+        if (typeof p.topic === "string" && /^[0-9a-f]{32}$/.test(p.topic)) return { kind: "topic", topic: p.topic };
+        const d = normalizeDomain(p.domain);
+        return d ? { kind: "domain", domain: d } : null;
+      }
+      function parseLink(text) {
+        if (typeof text !== "string") return null;
+        const t = text.trim();
+        if (t.length > 2048) return null;
+        if (/^[0-9a-f]{32}$/.test(t)) return { kind: "topic", topic: t };
+        const at = t.indexOf("forumer.open?");
+        if (t.indexOf("basecamp://intent/") !== 0 || at < 0) return null;
+        for (const part of t.substring(at + 13).split("#")[0].split("&")) {
+          if (!part.startsWith("p=")) continue;
+          let raw = part.substring(2);
+          try { raw = decodeURIComponent(raw); } catch { return null; }
+          const json = b64urlDecode(raw);
+          if (json === null) return null;
+          try { return linkParams(JSON.parse(json)); } catch { return null; }
+        }
+        return null;
+      }
+      function topicLink(topic) {
+        return LINK_PREFIX + b64urlEncode(JSON.stringify({ topic: topic.id, day: Math.floor(topic.timestampMs / 86400000) }));
+      }
+      // A link pasted into search, or opened from another app.
+      function openLink(link) {
+        if (!link) return false;
+        if (link.kind === "invite") { sheet = { kind: "join", key: link.key, name: link.name }; repaint(); return true; }
+        if (link.kind === "domain") { setForum(PUBLIC); screen = "home"; domain = link.domain; query = ""; searching = false; repaint(); return true; }
+        if (link.kind === "topic") {
+          const found = ((feed && feed.topics) || []).find((t) => t.id === link.topic);
+          query = ""; searching = false;
+          if (found) openThread(found.id);
+          else { screen = "home"; toast("That topic isn't on this phone yet. It shows up once a peer sends it."); }
+          repaint();
+          return true;
+        }
+        return false;
+      }
+      let pendingLink = null;
+      window.forumerOpenLink = function (text) {
+        if (!me) { pendingLink = text; return; }
+        openLink(parseLink(text));
+      };
+      let toastText = "";
+      function toast(text) {
+        toastText = text;
+        repaint();
+        setTimeout(() => { if (toastText === text) { toastText = ""; repaint(); } }, 5000);
+      }
+
       function connectionText() {
         const archive = feed && feed.archive;
         const topics = (feed && feed.topics) || [];
         if (feed && feed.error) return feed.error;
-        if (!feed) return "starting…";
+        if (!feed) return "Connecting…";
+        if (relay && relay.state === "down" && topics.length === 0) return relay.detail || "Connecting to logos.dev…";
         if (topics.length === 0 && archive && archive.error) return archive.error;
-        return "connected";
+        return relay && relay.state === "limited" ? relay.detail : "Connected to logos.dev";
       }
-      function paintChrome() {
-        conn.textContent = connectionText();
-        dot.className = feed && !feed.error && (feed.topics || []).length >= 0 && feed.status !== "unreachable" ? "dot live" : "dot";
-        if (feed && feed.error) dot.className = "dot";
-        const signing = profile();
-        const label = signing.disclosure === "alias" && signing.alias ? signing.alias : signing.disclosure === "anonymous" ? "Anonymous" : "persona";
-        document.querySelector("#my-label").textContent = label;
-        document.querySelector("#my-persona").textContent = me.persona || "";
-        document.querySelector("#avatar").textContent = label.charAt(0).toUpperCase();
-        nav.innerHTML = "";
-        const items = [["home", "home"], ["replies", "replies"], ["missed", "missed"], ["mine", "my posts"], ["chats", "chats"]];
-        for (const [id, text] of items) nav.append(navButton(text, id, screen === id || (id === "home" && screen === "thread")));
-        const followLabel = el("div", "nav-label", "followed domains");
-        nav.append(followLabel);
-        const watch = followed();
-        if (!watch.length) nav.append(el("p", "hint", "follow a #domain from home to keep it here."));
-        for (const name of watch) {
-          const button = navButton("#" + name, "domain:" + name, screen === "home" && domain === name);
-          button.querySelector("span") && (button.style.fontFamily = '"Share Tech Mono", monospace');
-          nav.append(button);
+      function isLive() { return !!(feed && !feed.error && feed.status !== "unreachable" && (!relay || relay.state !== "down")); }
+      function statusLine() {
+        const node = el("span", "status");
+        node.append(el("span", "dot" + (isLive() ? " live" : "")), document.createTextNode(connectionText()));
+        return node;
+      }
+
+      // ── Navigation ────────────────────────────────────────────────────────
+      function setForum(next) {
+        if (next === forum) return;
+        forum = next;
+        feed = null;
+        domain = "";
+        openId = null;
+        load(true).catch(() => {});
+      }
+      function goTab(id) {
+        screen = id;
+        openId = null;
+        composer = false;
+        sheet = null;
+        screenError = "";
+        repaint();
+      }
+      function openThread(id) {
+        openId = id;
+        parentId = id;
+        replyAs = null;
+        replyDraft = "";
+        screen = "thread";
+        repaint();
+      }
+      function repaint() { paint.last = ""; paint(); }
+
+      function paintTabs() {
+        tabsEl.innerHTML = "";
+        const active = screen === "thread" ? "home" : screen === "settings" || screen === "missed" ? "profile" : screen;
+        for (const [id, label, ic] of TABS) {
+          const tab = button(null, "tab" + (active === id ? " on" : ""), () => goTab(id), label);
+          tab.append(icon(ic), el("span", "", label));
+          const count = id === "replies" ? unreadIn() : id === "profile" ? ((feed && feed.pending) || []).length : 0;
+          if (count) tab.append(el("span", "badge", count > 99 ? "99+" : String(count)));
+          tabsEl.append(tab);
         }
-        nav.append(el("div", "nav-label", "you"));
-        for (const [id, text] of [["profile", "profile & personas"], ["settings", "settings"], ["backup", "backup & restore"]]) {
-          nav.append(navButton(text, id, screen === id));
-        }
       }
-      function navButton(text, id, active) {
-        const button = el("button", "nav" + (active ? " active" : ""), text);
-        button.type = "button";
-        button.addEventListener("click", () => {
-          if (id.startsWith("domain:")) { domain = id.slice(7); screen = "home"; }
-          else { screen = id; if (id === "home") openId = null; }
-          composer = false;
-          closeDrawer();
-          paint();
-        });
-        return button;
+      function fab(name, label, onClick) {
+        const node = button(icon(name), "fab", onClick, label);
+        bottom.append(node);
       }
-      function topicButton(topic) {
-        const button = el("button", "topic");
-        button.type = "button";
-        button.append(el("h2", "", topic.title || "Untitled"));
+
+      // ── Cards ─────────────────────────────────────────────────────────────
+      function whoRow(item, extra) {
+        const row = el("div", "who");
+        row.append(avatar(item));
+        const names = el("div", "names");
+        const name = el("div", "name");
+        name.append(document.createTextNode(authorName(item)));
+        if (item.mine) name.append(el("span", "tag", "you"));
+        if (isPending(item.id)) name.append(el("span", "tag warn", "sending…"));
+        // A persona's name already is its fingerprint; an alias shows it below.
+        const shown = authorName(item);
+        const fp = !item.persona ? "one-time key" : shown === item.persona ? "" : item.persona;
+        names.append(name, el("div", "meta mono", [fp, ago(item.timestampMs)].filter(Boolean).join(" · ")));
+        row.append(names);
+        if (extra) row.append(extra);
+        return row;
+      }
+      function topicCard(topic) {
+        const card = button(null, "card", () => openThread(topic.id));
+        card.append(whoRow(topic));
+        card.append(el("div", "post-title", topic.title || "Untitled"));
         const excerpt = (topic.body || "").replace(/\s+/g, " ").trim();
-        if (excerpt) button.append(el("p", "", excerpt));
-        const n = repliesFor(topic.id).length;
-        const parts = [topic.author || "", n === 0 ? "no replies yet" : n === 1 ? "1 reply" : n + " replies", ago(topic.timestampMs)];
-        if ((topic.domains || []).length) parts.push(domainsText(topic.domains));
-        button.append(el("div", "meta", parts.filter(Boolean).join(" · ")));
-        button.addEventListener("click", () => { openId = topic.id; parentId = topic.id; screen = "thread"; composer = false; paint(); });
-        return button;
+        if (excerpt) card.append(el("p", "excerpt", excerpt));
+        const files = mediaBlock(topic);
+        if (files) card.append(files);
+        const foot = el("div", "foot");
+        const n = repliesFor(topic.id).filter((r) => !isMuted(r)).length;
+        const replies = el("span", "chip");
+        replies.append(icon("comment"), document.createTextNode(n === 1 ? "1 reply" : n + " replies"));
+        foot.append(replies);
+        for (const name of (topic.domains || []).slice(0, 2)) foot.append(el("span", "chip hash", "#" + name));
+        const unread = repliesFor(topic.id).filter((r) => unreadSet().has(r.id)).length;
+        if (unread) foot.append(el("span", "tag", unread + " new"));
+        card.append(foot);
+        return card;
       }
-      function column(title, caption, items, emptyText) {
-        const wrap = el("section");
-        const head = el("div", "col-head");
-        head.append(el("b", "", title), el("span", "", caption));
-        wrap.append(head, el("div", "rule"));
-        if (!items.length) wrap.append(el("p", "empty", emptyText));
-        for (const topic of items) wrap.append(topicButton(topic));
-        return wrap;
-      }
-      function chip(text, selected, onClick) {
-        const button = el("button", "chip" + (selected ? " selected" : ""), text);
-        button.type = "button";
-        button.addEventListener("click", onClick);
-        return button;
-      }
-      function paintHome() {
-        const head = el("div", "head");
-        const titles = el("div");
-        titles.append(el("h1", "", "home"), el("p", "sub", "the public forum. sign as a persona, an alias, or no one at all."));
-        const newer = el("button", "primary", "new topic");
-        newer.type = "button";
-        newer.addEventListener("click", () => { composer = true; paint(); });
-        head.append(titles, newer);
-        const chips = el("div", "chips");
-        chips.append(chip("all", !domain, () => { domain = ""; paint(); }));
-        const names = knownDomains().slice(0, 12);
-        for (const name of SUGGESTED) if (!names.includes(name)) names.push(name);
-        for (const name of names) chips.append(chip("#" + name, domain === name, () => { domain = domain === name ? "" : name; paint(); }));
-        page.append(head, chips);
-        if (domain || query.trim()) {
-          const row = el("div", "filter");
-          const parts = [];
-          if (domain) parts.push("#" + domain);
-          if (query.trim()) parts.push("“" + query.trim() + "”");
-          row.append(el("span", "", "showing " + parts.join(" matching ")));
-          if (domain) {
-            const on = followed().includes(domain);
-            const follow = el("button", on ? "ghost" : "primary", (on ? "following #" : "follow #") + domain);
-            follow.type = "button";
-            follow.addEventListener("click", () => {
-              const next = followed().filter((item) => item !== domain);
-              if (!on) next.push(domain);
-              setFollowed(next);
-              paint();
-            });
-            row.append(follow);
+      function mediaBlock(item) {
+        const list = item.media || [];
+        if (!list.length) return null;
+        const box = el("div", "media" + (list.length === 1 ? " one" : ""));
+        list.forEach((m, index) => {
+          const video = m.mime.startsWith("video/");
+          const fig = el("figure", video ? "video" : "");
+          const key = forum + "|" + item.id + "|" + index;
+          fig.addEventListener("click", (event) => { event.stopPropagation(); openViewer(item, index); });
+          if (!video && previewUrls.has(key)) {
+            const img = el("img");
+            img.alt = "picture " + (index + 1);
+            img.src = previewUrls.get(key);
+            fig.append(img);
+          } else {
+            const ph = el("div", "ph");
+            ph.append(icon(video ? "play" : "image"));
+            fig.append(ph);
+            fig.append(el("figcaption", "", video ? "Video · " + m.mime.slice(6).toUpperCase() + " · " + size(m.size) + " · plays on desktop" : m.preview ? "Loading preview…" : "Picture · " + size(m.size) + " · opens on desktop"));
+            if (!video && m.preview) loadPreview(item.id, index);
           }
-          const clear = el("button", "ghost", "clear");
-          clear.type = "button";
-          clear.addEventListener("click", () => { domain = ""; query = ""; search.value = ""; paint(); });
-          row.append(clear);
+          box.append(fig);
+        });
+        return box;
+      }
+      async function loadPreview(postId, index) {
+        const key = forum + "|" + postId + "|" + index;
+        if (previewUrls.has(key) || previewAsked.has(key)) return;
+        previewAsked.set(key, Date.now());
+        try {
+          const data = await getJson("/api/preview?forum=" + encodeURIComponent(forum) + "&post=" + postId + "&i=" + index);
+          const raw = atob(data.jpegBase64);
+          const bytes = new Uint8Array(raw.length);
+          for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+          previewUrls.set(key, URL.createObjectURL(new Blob([bytes], { type: "image/jpeg" })));
+          repaint();
+        } catch {
+          previewAsked.delete(key);
+        }
+      }
+      // The viewer shows the preview that travels with the post over Delivery.
+      // Full-size pictures and videos come through Logos Storage, which the
+      // phone doesn't run: they open in Forumer on a desktop.
+      function openViewer(item, index) {
+        const m = (item.media || [])[index];
+        if (!m) return;
+        closeViewer();
+        const key = forum + "|" + item.id + "|" + index;
+        const video = m.mime.startsWith("video/");
+        const node = el("div", "viewer");
+        const bar = el("div", "vbar");
+        bar.append(button(icon("x"), "", closeViewer, "Close"), el("div", "grow", (video ? "Video" : "Picture") + (item.media.length > 1 ? " " + (index + 1) + " of " + item.media.length : "") + " · " + size(m.size)));
+        const body = el("div", "vbody");
+        const note = el("p", "vnote", video ? "Videos play in Forumer on a desktop." : "The preview that came with the post. The full-size picture opens in Forumer on a desktop.");
+        node.append(bar, body, note);
+        viewer = { key, node };
+        document.body.append(node);
+        const message = (text) => {
+          body.innerHTML = "";
+          const box = el("div", "vempty");
+          box.append(icon(video ? "play" : "image"), el("p", "", text));
+          body.append(box);
+        };
+        const show = () => {
+          const url = previewUrls.get(key);
+          if (!url || !viewer || viewer.key !== key) return false;
+          body.innerHTML = "";
+          const img = el("img");
+          img.alt = "picture preview";
+          img.src = url;
+          body.append(img);
+          return true;
+        };
+        if (video || !m.preview) { message(video ? "No preview for videos on the phone." : "This picture came without a preview."); return; }
+        if (show()) return;
+        message("Loading the preview…");
+        loadPreview(item.id, index);
+        let tries = 0;
+        const wait = setInterval(() => {
+          if (!viewer || viewer.key !== key || show()) { clearInterval(wait); return; }
+          if (++tries > 20) { clearInterval(wait); message("The preview hasn't arrived yet. Try again in a moment."); }
+        }, 500);
+      }
+      function closeViewer() {
+        if (!viewer) return false;
+        viewer.node.remove();
+        viewer = null;
+        return true;
+      }
+      function forgetMediaPage() {
+        closeViewer();
+        topicDraft = { title: "", body: "", domains: null };
+      }
+      function askPreviews(ids) {
+        if (!ids.length) return;
+        post("/api/previews", { forum, ids }).catch(() => {});
+      }
+      // Seen replies stop counting as unread (kept in the account's encrypted files).
+      function markSeen(ids) {
+        const unread = unreadSet();
+        const fresh = ids.filter((id) => unread.has(id));
+        if (!fresh.length) return;
+        post("/api/read", { ids: fresh }).then((data) => { if (feed) { feed.unread = data.unread; repaint(); } }).catch(() => {});
+      }
+      // A reply counts as seen once it has been on screen for a moment, with
+      // the app in front - not as soon as its screen is drawn. (Marking a whole
+      // thread or the Replies tab read on opening cleared the count before
+      // anyone could see it.)
+      const SEEN_AFTER_MS = 1500;
+      const seenTimers = new Map();
+      const seenQueue = new Set();
+      let seenFlush = null;
+      let seenObserver = null;
+      function queueSeen(id) {
+        seenQueue.add(id);
+        if (seenFlush) return;
+        seenFlush = setTimeout(() => {
+          seenFlush = null;
+          const ids = [...seenQueue];
+          seenQueue.clear();
+          markSeen(ids);
+        }, 400);
+      }
+      function stopWatchingSeen() {
+        if (seenObserver) seenObserver.disconnect();
+        for (const timer of seenTimers.values()) clearTimeout(timer);
+        seenTimers.clear();
+      }
+      function watchSeen(node, id) {
+        if (!unreadSet().has(id)) return;
+        node.classList.add("fresh");
+        node.dataset.seen = id;
+        if (!seenObserver) {
+          seenObserver = new IntersectionObserver((entries) => {
+            for (const entry of entries) {
+              const rid = entry.target.dataset.seen;
+              if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
+                if (!seenTimers.has(rid)) {
+                  seenTimers.set(rid, setTimeout(() => {
+                    seenTimers.delete(rid);
+                    if (document.visibilityState === "visible") queueSeen(rid);
+                  }, SEEN_AFTER_MS));
+                }
+              } else {
+                clearTimeout(seenTimers.get(rid));
+                seenTimers.delete(rid);
+              }
+            }
+          }, { root: view, threshold: [0, 0.5] });
+        }
+        seenObserver.observe(node);
+      }
+
+      function emptyState(ic, text) {
+        const box = el("div", "empty");
+        box.append(icon(ic), el("div", "", text));
+        return box;
+      }
+      function titleBar(title, below, buttons) {
+        const bar = el("div", "titlebar");
+        const t = el("div", "t");
+        t.append(el("h1", "", title));
+        if (below) t.append(below);
+        bar.append(t);
+        for (const b of buttons || []) bar.append(b);
+        return bar;
+      }
+      function searchBox() {
+        const box = el("label", "searchbox");
+        const input = el("input");
+        input.type = "search";
+        input.placeholder = "Search, or paste a Forumer link";
+        input.value = query;
+        input.addEventListener("input", () => {
+          const link = parseLink(input.value);
+          if (link) { query = ""; searching = false; openLink(link); return; }
+          query = input.value;
+          paintListOnly();
+        });
+        box.append(icon("search"), input);
+        setTimeout(() => input.focus(), 0);
+        return box;
+      }
+      let listHost = null;
+      function paintListOnly() {
+        if (!listHost) return repaint();
+        listHost.innerHTML = "";
+        fillTopics(listHost);
+      }
+
+      // ── Home ──────────────────────────────────────────────────────────────
+      function paintHome() {
+        const switcher = button(null, "switcher", () => { sheet = { kind: "forums" }; repaint(); }, "Switch forum");
+        switcher.append(forum === PUBLIC ? icon("globe") : icon("lock"), document.createTextNode(forum === PUBLIC ? "Public forum" : "Private forum"), icon("chevron"));
+        const buttons = [roundButton("search", "Search", () => { searching = !searching; if (!searching) query = ""; repaint(); })];
+        if (forum !== PUBLIC) buttons.push(roundButton("more", "Forum options", () => { sheet = { kind: "forumMenu", id: forum }; repaint(); }));
+        page.append(titleBar(forum === PUBLIC ? "Home" : forumName(forum), switcher, buttons));
+        if (searching) page.append(searchBox());
+        const head = el("div", "section-head");
+        head.append(el("b", "", "Domains"), statusLine());
+        page.append(head);
+        const pills = el("div", "pills");
+        pills.append(button("All", "pill" + (!domain ? " on" : ""), () => { domain = ""; repaint(); }));
+        const names = knownDomains().slice(0, 14);
+        if (forum === PUBLIC) for (const name of SUGGESTED) if (!names.includes(name)) names.push(name);
+        for (const name of names) pills.append(button("#" + name, "pill" + (domain === name ? " on" : ""), () => { domain = domain === name ? "" : name; repaint(); }));
+        page.append(pills);
+        if (domain) {
+          const on = followed().includes(domain);
+          const row = el("div", "foot");
+          row.style.margin = "4px 2px 6px";
+          row.append(el("span", "hint", "Showing #" + domain), button(on ? "Following" : "Follow #" + domain, "btn " + (on ? "line" : "solid"), async () => {
+            try { me = (await post("/api/follow", { domain, on: !on })).me; } catch (error) { toast(error.message); }
+            repaint();
+          }));
           page.append(row);
         }
-        const rows = allTopics();
-        const watch = followed();
-        const followedRows = rows.filter((topic) => (topic.domains || []).some((name) => watch.includes(name)));
-        const feeds = el("div", "feeds");
-        const blocked = feed && feed.error ? feed.error : "";
-        feeds.append(column("all domains", "newest first", rows, blocked ? blocked : domain ? "nothing in #" + domain + " yet. start the first topic with “new topic”." : query.trim() ? "nothing matches." : "no topics yet. start one with “new topic”."));
-        feeds.append(column("followed", watch.length ? "#" + watch.join(" #") : "", followedRows, watch.length ? "nothing new in the domains you follow." : "pick a #domain above and choose “follow” to collect it here."));
-        page.append(feeds);
+        const list = el("div");
+        const listHead = el("div", "section-head");
+        listHead.append(el("b", "", forum === PUBLIC ? "Latest topics" : "Topics"), el("span", "", "newest first"));
+        page.append(listHead, list);
+        listHost = list;
+        fillTopics(list);
+        fab("compose", "New topic", () => { composer = true; repaint(); });
       }
+      function fillTopics(list) {
+        const rows = ((feed && feed.topics) || []).filter(matches);
+        if (!rows.length) {
+          const waiting = !feed || (feed.syncing && !(feed.topics || []).length);
+          list.append(emptyState("comment", feed && feed.error ? feed.error : waiting ? "Catching up with logos.dev…" : query.trim() ? "Nothing matches." : domain ? "Nothing in #" + domain + " yet. Start the first topic." : "No topics yet. Start one with the + button."));
+          return;
+        }
+        for (const topic of rows) list.append(topicCard(topic));
+      }
+
+      // ── Following ─────────────────────────────────────────────────────────
+      let followFilter = "";
+      function paintFollowing() {
+        page.append(titleBar("Following", el("div", "sub", "Topics in the domains you follow"), [roundButton("search", "Search", () => { searching = !searching; if (!searching) query = ""; repaint(); })]));
+        if (searching) page.append(searchBox());
+        const watch = followed();
+        const stories = el("div", "stories");
+        const all = button(null, "story" + (!followFilter ? " on" : ""), () => { followFilter = ""; repaint(); });
+        const ring = el("div", "ring");
+        ring.append(icon("hash"));
+        all.append(ring, el("span", "", "All"));
+        stories.append(all);
+        for (const name of watch) {
+          const s = button(null, "story" + (followFilter === name ? " on" : ""), () => { followFilter = followFilter === name ? "" : name; repaint(); });
+          s.append(el("div", "ring", name.slice(0, 2).toUpperCase()), el("span", "", "#" + name));
+          stories.append(s);
+        }
+        page.append(stories);
+        if (!watch.length) {
+          page.append(emptyState("hash", "You don't follow any domain yet. Open a #domain on Home and choose Follow."));
+          return;
+        }
+        const rows = ((feed && feed.topics) || []).filter((t) => !isMuted(t) && (t.domains || []).some((d) => (followFilter ? d === followFilter : watch.includes(d)))).filter(matches);
+        const head = el("div", "section-head");
+        head.append(el("b", "", followFilter ? "#" + followFilter : "All followed"), el("span", "", forumName(forum)));
+        page.append(head);
+        if (!rows.length) page.append(emptyState("comment", "Nothing new in the domains you follow."));
+        for (const topic of rows) page.append(topicCard(topic));
+        fab("compose", "New topic", () => { composer = true; repaint(); });
+      }
+
+      // ── Forums ────────────────────────────────────────────────────────────
+      function forumCard(id, name, sub) {
+        const card = button(null, "card", () => { setForum(id); goTab("home"); });
+        const row = el("div", "who");
+        const av = el("div", "avatar forum");
+        av.append(icon(id === PUBLIC ? "globe" : "lock"));
+        const names = el("div", "names");
+        const title = el("div", "name");
+        title.append(document.createTextNode(name));
+        if (id === forum) title.append(el("span", "tag", "open"));
+        names.append(title, el("div", "meta", sub));
+        row.append(av, names);
+        const count = unreadIn(id);
+        if (count) row.append(el("span", "badge", String(count)));
+        card.append(row);
+        return card;
+      }
+      function paintForums() {
+        page.append(titleBar("Forums", el("div", "sub", "Public, and private ones only their invite opens"), [roundButton("link", "Join with a link", () => { sheet = { kind: "join" }; repaint(); })]));
+        page.append(forumCard(PUBLIC, "Public", "Everyone on logos.dev · signed, never sealed"));
+        const head = el("div", "section-head");
+        head.append(el("b", "", "Private forums"), el("span", "", String(((me && me.forums) || []).length)));
+        page.append(head);
+        const list = (me && me.forums) || [];
+        if (!list.length) page.append(emptyState("lock", "No private forums yet. Make one with the + button, or join with an invite link."));
+        for (const f of list) page.append(forumCard(f.id, f.name, "Private · joined " + new Date(f.joinedMs || Date.now()).toLocaleDateString(undefined, { day: "numeric", month: "short" }) + " · sealed with its key"));
+        fab("compose", "New private forum", () => { sheet = { kind: "newForum" }; repaint(); });
+      }
+
+      // ── Replies ───────────────────────────────────────────────────────────
+      function paintReplies() {
+        page.append(titleBar("Replies", el("div", "sub", "Answers to you and in threads you started"), []));
+        const mineIds = new Set(((feed && feed.topics) || []).filter((t) => t.mine).map((t) => t.id).concat(((feed && feed.replies) || []).filter((r) => r.mine).map((r) => r.id)));
+        const rows = ((feed && feed.replies) || []).filter((r) => !r.mine && !isMuted(r) && (mineIds.has(r.parent) || mineIds.has(r.root))).sort((a, b) => b.timestampMs - a.timestampMs);
+        const others = Object.entries((feed && feed.unread && feed.unread.byForum) || {}).filter(([id, n]) => id !== forum && n > 0);
+        for (const [id, n] of others) {
+          const note = button(null, "card", () => { setForum(id); repaint(); });
+          note.append(whoRow({ persona: "", author: forumName(id), timestampMs: 0 }, el("span", "badge", String(n))));
+          note.querySelector(".name").textContent = forumName(id);
+          note.querySelector(".meta").textContent = n === 1 ? "1 new reply there" : n + " new replies there";
+          page.append(note);
+        }
+        const unread = unreadSet();
+        if (!rows.length) page.append(emptyState("bell", "Nothing yet in " + forumName(forum) + ". When someone answers you, it shows up here."));
+        for (const reply of rows) {
+          const topic = ((feed && feed.topics) || []).find((t) => t.id === reply.root);
+          const card = button(null, "card", () => { openThread(reply.root); parentId = reply.root; });
+          card.append(whoRow(reply, unread.has(reply.id) ? el("span", "unread-dot") : null));
+          card.append(el("p", "body", reply.body || ""));
+          if (topic) card.append(el("div", "hint", "in “" + topic.title + "”"));
+          page.append(card);
+          watchSeen(card, reply.id);
+        }
+      }
+
+      // ── Thread ────────────────────────────────────────────────────────────
       function paintThread() {
         const topic = ((feed && feed.topics) || []).find((item) => item.id === openId);
         if (!topic) { screen = "home"; paintHome(); return; }
-        const crumb = el("div");
-        const home = el("button", "crumb", "home");
-        home.type = "button";
-        home.addEventListener("click", () => { screen = "home"; openId = null; paint(); });
-        crumb.append(home, el("span", "meta", "  /  " + ((topic.domains || [])[0] ? "#" + topic.domains[0] : "topic")));
-        page.append(crumb, el("h1", "thread-title", topic.title || "Untitled"));
-        page.append(el("p", "meta", [topic.author || "", ago(topic.timestampMs), domainsText(topic.domains)].filter(Boolean).join(" · ")));
-        if (topic.body) page.append(el("p", "body", topic.body));
-        const tops = repliesFor(topic.id).filter((reply) => reply.parent === topic.id);
-        page.append(el("p", "", tops.length === 0 ? "no replies yet" : tops.length === 1 ? "1 reply" : tops.length + " replies"), el("div", "rule"));
+        const bar = el("div", "backbar");
+        bar.append(roundButton("back", "Back", () => { if (history.state && history.state.depth > 0) history.back(); else goTab("home"); }));
+        bar.append(el("div", "crumb", forumName(forum) + ((topic.domains || [])[0] ? "  ·  #" + topic.domains[0] : "")));
+        // The tab bar is hidden here, so the unread count shows in this bar.
+        const fresh = unreadIn();
+        if (fresh) bar.append(el("span", "badge", fresh > 99 ? "99+" : String(fresh)));
+        bar.append(roundButton("more", "More", () => { sheet = { kind: "postMenu", item: topic, topic: true }; repaint(); }));
+        page.classList.add("thread");
+        page.append(bar);
+        const card = el("div", "card");
+        card.append(whoRow(topic));
+        card.append(el("div", "thread-title post-title", topic.title || "Untitled"));
+        if (topic.body) card.append(el("p", "body", topic.body));
+        const files = mediaBlock(topic);
+        if (files) card.append(files);
+        const foot = el("div", "foot");
+        for (const name of topic.domains || []) foot.append(el("span", "chip hash", "#" + name));
+        card.append(foot);
+        page.append(card);
+
+        const all = repliesFor(topic.id);
+        const shown = all.filter((r) => !isMuted(r));
+        const hidden = all.length - shown.length;
+        const tops = shown.filter((reply) => reply.parent === topic.id);
+        page.append(el("div", "replies-head", tops.length === 0 ? "No replies yet" : tops.length === 1 ? "1 reply" : tops.length + " replies"));
+        if (hidden) page.append(el("p", "hint", hidden === 1 ? "1 reply from a muted persona is hidden." : hidden + " replies from muted personas are hidden."));
         for (const reply of tops) {
-          const item = el("article", "reply");
-          item.append(el("p", "meta", (reply.author || "") + " · " + ago(reply.timestampMs)), el("p", "body", reply.body || ""));
-          const answer = el("button", "ghost", parentId === reply.id ? "replying to this comment" : "reply");
-          answer.type = "button";
-          answer.addEventListener("click", () => { parentId = parentId === reply.id ? topic.id : reply.id; paint(); });
-          item.append(answer);
-          for (const child of repliesFor(topic.id).filter((entry) => entry.parent === reply.id)) {
+          const item = el("div", "card reply" + (parentId === reply.id ? " replying" : ""));
+          item.append(whoRow(reply, button(icon("more"), "more", () => { sheet = { kind: "postMenu", item: reply }; repaint(); }, "More")));
+          item.append(el("p", "body", reply.body || ""));
+          const rf = mediaBlock(reply);
+          if (rf) item.append(rf);
+          watchSeen(item, reply.id);
+          for (const child of shown.filter((entry) => entry.parent === reply.id)) {
             const sub = el("div", "nested");
-            sub.append(el("p", "meta", (child.author || "") + " · " + ago(child.timestampMs)), el("p", "body", child.body || ""));
+            sub.append(whoRow(child, button(icon("more"), "more", () => { sheet = { kind: "postMenu", item: child }; repaint(); }, "More")), el("p", "body", child.body || ""));
+            watchSeen(sub, child.id);
+            const cf = mediaBlock(child);
+            if (cf) sub.append(cf);
             item.append(sub);
           }
+          item.append(button(parentId === reply.id ? "Replying to this" : "Reply", "replyto", () => { parentId = parentId === reply.id ? topic.id : reply.id; repaint(); focusReply(); }));
           page.append(item);
         }
-        page.append(replyForm(topic));
+        bottom.append(replyBar(topic));
+        const withImages = [topic].concat(all).filter((p) => (p.media || []).some((m) => m.mime.startsWith("image/") && !m.preview)).map((p) => p.id);
+        askPreviews(withImages);
       }
-      function replyForm(topic) {
-        const signing = profile();
-        const form = el("form", "composer");
-        if (parentId && parentId !== topic.id) form.append(el("p", "meta", "replying to that comment"));
-        const body = el("textarea");
-        body.required = true;
-        body.placeholder = "Write a reply…";
-        const error = el("p", "error", "");
-        const row = el("div", "filter");
-        row.append(el("span", "", "post as"));
-        for (const option of ["persona", "alias", "anonymous"]) {
-          const button = chip(option, signing.disclosure === option, () => { save({ ...profile(), disclosure: option }); paint(); });
-          row.append(button);
+      function focusReply() { setTimeout(() => { const t = document.querySelector(".composebar textarea"); if (t) t.focus(); }, 0); }
+      function nextDisclosure(d) {
+        const order = ["persona", "alias", "anonymous"];
+        let next = order[(order.indexOf(d) + 1) % 3];
+        if (next === "alias" && !(me && me.alias)) next = "anonymous";
+        return next;
+      }
+      function hint(d) {
+        if (d === "anonymous") return "one-time key · about a second of work";
+        if (d === "alias") return me && me.alias ? "shows as " + me.alias : "set an alias in Profile";
+        if (me && me.policy === "auto") return "a new persona for this post";
+        return me ? me.persona : "";
+      }
+      function replyBar(topic) {
+        const d = replyAs || (me ? me.disclosure : "persona");
+        const barEl = el("form", "composebar");
+        const inner = el("div", "inner");
+        const ctx = el("div", "ctx");
+        const as = button(null, "as", () => { replyAs = nextDisclosure(d); replyDraft = text.value; repaint(); focusReply(); }, "Change how this reply is signed");
+        as.append(document.createTextNode("as " + disclosureLabel(d)), icon("chevron"));
+        ctx.append(as, el("span", "mono hint-line", hint(d)));
+        if (parentId && parentId !== topic.id) {
+          const to = button(null, "to", () => { parentId = topic.id; replyDraft = text.value; repaint(); focusReply(); }, "Reply to the topic instead");
+          to.append(document.createTextNode("to a comment"), icon("x"));
+          ctx.append(to);
         }
-        const button = el("button", "primary", "reply");
-        button.type = "submit";
-        form.append(body, row, el("p", "meta", hint(signing)), error, button);
-        form.addEventListener("submit", async (event) => {
-          event.preventDefault();
-          await sendMessage("/api/reply", { body: body.value, root: topic.id, parent: parentId || topic.id }, button, error, () => { screen = "thread"; parentId = topic.id; paint.last = ""; paint(); });
+        const row = el("div", "row");
+        const text = el("textarea");
+        text.rows = 1;
+        text.placeholder = "Write a reply…";
+        text.value = replyDraft;
+        text.addEventListener("input", () => {
+          replyDraft = text.value;
+          text.style.height = "auto";
+          text.style.height = Math.min(140, text.scrollHeight + 2) + "px";
         });
-        return form;
-      }
-      function hint(signing) {
-        if (signing.disclosure === "anonymous") return "one-time key, never reused · 20-bit proof of work (about a second)";
-        if (signing.disclosure === "alias") return signing.alias ? "shows as " + signing.alias : "set an alias first, in profile";
-        return me.persona ? "signs as " + me.persona : "signs as this phone's persona";
-      }
-      function paintComposer() {
-        const signing = profile();
-        const form = el("form", "sheet");
-        const titleInput = el("input");
-        titleInput.type = "text";
-        titleInput.required = true;
-        titleInput.maxLength = 200;
-        titleInput.placeholder = "What do you want to ask or share?";
-        const body = el("textarea");
-        body.placeholder = "Add details (optional). Headings, bold, lists and links are welcome.";
-        const domains = el("input");
-        domains.type = "text";
-        domains.placeholder = "privacy, campus";
-        domains.value = domain || "";
-        const suggestions = el("div", "chips");
-        const typed = () => domains.value.split(",").map((item) => item.trim().toLowerCase().replace(/^#/, "")).filter(Boolean);
-        function refreshSuggestions() {
-          suggestions.innerHTML = "";
-          if (typed().length >= 3) return;
-          const pool = knownDomains().concat(SUGGESTED, ["crypto", "politics", "help"]);
-          const out = [];
-          for (const name of pool) if (!out.includes(name) && !typed().includes(name)) out.push(name);
-          for (const name of out.slice(0, 8)) suggestions.append(chip("+ " + name, false, () => { const list = typed(); if (list.length < 3) { list.push(name); domains.value = list.join(", "); refreshSuggestions(); } }));
-        }
-        domains.addEventListener("input", refreshSuggestions);
-        refreshSuggestions();
+        const send = el("button", "send");
+        send.type = "submit";
+        send.setAttribute("aria-label", "Send reply");
+        send.append(icon("send"));
+        row.append(text, send);
         const error = el("p", "error", "");
-        const actions = el("div", "filter");
-        const cancel = el("button", "ghost", "cancel");
-        cancel.type = "button";
-        cancel.addEventListener("click", dismissComposer);
-        const post = el("button", "primary", "post");
-        post.type = "submit";
-        actions.append(cancel, post);
-        form.append(el("h2", "", "new topic"), el("label", "", "title"), titleInput, el("label", "", "opening message"), body, el("label", "", "domains"), el("p", "meta", "up to 3 · type your own, comma-separated"), domains, suggestions, el("label", "", "post as"));
-        const choices = el("div", "chips");
-        for (const option of ["persona", "alias", "anonymous"]) choices.append(chip(option, signing.disclosure === option, () => { save({ ...profile(), disclosure: option }); paint(); }));
-        form.append(choices, el("p", "meta", hint(signing)), error, actions);
+        inner.append(ctx, row, error);
+        barEl.append(inner);
+        barEl.addEventListener("submit", async (event) => {
+          event.preventDefault();
+          if (!text.value.trim()) return;
+          await sendPost("/api/reply", { body: text.value, root: topic.id, parent: parentId || topic.id, disclosure: d }, send, error, () => {
+            replyDraft = "";
+            parentId = topic.id;
+            replyAs = null;
+            repaint();
+          });
+        });
+        return barEl;
+      }
+
+      // ── New topic ─────────────────────────────────────────────────────────
+      function paintComposer() {
+        let chosen = topicAs || (me ? me.disclosure : "persona");
+        const form = el("form", "sheet full composer");
+        form.noValidate = true;
+
+        // Close · title (and forum) · Post
+        const head = el("div", "composer-head");
+        const send = el("button", "btn accent", "Post");
+        send.type = "submit";
+        const t = el("div", "t");
+        t.append(el("h2", "", "New topic"), el("div", "where", "in " + forumName(forum)));
+        head.append(roundButton("x", "Close", dismissComposer), t, send);
+
+        // Who it's signed as
+        const seg = el("div", "seg");
+        const options = ["persona", "alias", "anonymous"];
+        const who = el("div", "composer-who");
+        function paintWho() {
+          who.innerHTML = "";
+          who.append(avatar(chosen === "anonymous" ? {} : { persona: me.persona, author: chosen === "alias" ? me.alias : me.persona }, "sm"), el("span", "mono", hint(chosen)));
+        }
+        const segButtons = options.map((option) => button(option === "alias" && me.alias ? me.alias : option[0].toUpperCase() + option.slice(1), option === chosen ? "on" : "", () => {
+          chosen = option;
+          topicAs = option;
+          segButtons.forEach((b, i) => b.classList.toggle("on", options[i] === option));
+          paintWho();
+        }));
+        seg.append(...segButtons);
+        paintWho();
+
+        // Title and text
+        const titleInput = el("input", "composer-title");
+        titleInput.type = "text";
+        titleInput.maxLength = 200;
+        titleInput.placeholder = "Title";
+        titleInput.value = topicDraft.title;
+        titleInput.addEventListener("input", () => { topicDraft.title = titleInput.value; });
+        const body = el("textarea", "composer-body");
+        body.placeholder = "What do you want to ask or share?";
+        body.value = topicDraft.body;
+        body.addEventListener("input", () => { topicDraft.body = body.value; });
+
+        // Domains: up to three, as chips
+        const clean = (name) => name.trim().toLowerCase().replace(/^#+/, "").replace(/\s+/g, "-");
+        let picked = (topicDraft.domains != null ? topicDraft.domains : domain || "").split(",").map(clean).filter(Boolean).slice(0, 3);
+        const field = el("div", "domains");
+        const label = el("div", "domains-label");
+        const count = el("span", "", "");
+        label.append(el("span", "", "Domains"), count);
+        const box = el("div", "domain-box");
+        const input = el("input");
+        input.type = "text";
+        input.autocapitalize = "none";
+        input.spellcheck = false;
+        input.maxLength = 32;
+        const suggestions = el("div", "pills suggest");
+        function save() { topicDraft.domains = picked.join(", "); }
+        function add(name) {
+          const n = clean(name);
+          if (!n || picked.includes(n) || picked.length >= 3) return;
+          picked.push(n);
+          save();
+          paintDomains();
+        }
+        function paintDomains() {
+          box.innerHTML = "";
+          for (const name of picked) {
+            const chip = el("span", "dchip", "#" + name);
+            chip.append(button(icon("x"), "", () => { picked = picked.filter((p) => p !== name); save(); paintDomains(); }, "Remove #" + name));
+            box.append(chip);
+          }
+          input.placeholder = picked.length ? "" : "Add a domain, e.g. privacy";
+          input.hidden = picked.length >= 3;
+          box.append(input);
+          count.textContent = picked.length + " of 3";
+          suggestions.innerHTML = "";
+          if (picked.length >= 3) return;
+          const pool = knownDomains().concat(forum === PUBLIC ? SUGGESTED.concat(["help"]) : ["general"]);
+          const out = [];
+          for (const name of pool) if (!out.includes(name) && !picked.includes(name)) out.push(name);
+          for (const name of out.slice(0, 10)) suggestions.append(button("#" + name, "pill", () => add(name)));
+        }
+        input.addEventListener("input", () => {
+          if (/[,\s]/.test(input.value)) {
+            const parts = input.value.split(/[,\s]+/);
+            input.value = parts.pop();
+            parts.forEach(add);
+            input.focus();
+          }
+        });
+        input.addEventListener("keydown", (event) => {
+          if (event.key === "Enter") { event.preventDefault(); add(input.value); input.value = ""; input.focus(); }
+          else if (event.key === "Backspace" && !input.value && picked.length) { picked.pop(); save(); paintDomains(); input.focus(); }
+        });
+        box.addEventListener("click", (event) => { if (event.target === box) input.focus(); });
+        paintDomains();
+        field.append(label, box, suggestions);
+
+        const error = el("p", "error", "");
+        form.append(head, seg, who, titleInput, body, field, error);
         form.addEventListener("submit", async (event) => {
           event.preventDefault();
-          const current = profile();
-          if (current.disclosure === "alias" && !current.alias.trim()) { error.textContent = "set an alias first, in profile"; return; }
-          await sendMessage("/api/topic", { title: titleInput.value, body: body.value, domains: domains.value }, post, error, () => {
+          if (input.value.trim()) { add(input.value); input.value = ""; }
+          if (!titleInput.value.trim()) { error.textContent = "Give the topic a title."; titleInput.focus(); return; }
+          await sendPost("/api/topic", { title: titleInput.value, body: body.value, domains: picked.join(", "), disclosure: chosen }, send, error, () => {
+            topicAs = null;
+            topicDraft = { title: "", body: "", domains: null };
             if (history.state && history.state.composer && history.state.depth > 0) history.back();
-            else { composer = false; screen = "home"; paint.last = ""; paint(); }
+            else { composer = false; repaint(); }
           });
         });
         const scrim = el("div", "scrim");
         scrim.addEventListener("click", dismissComposer);
         document.body.append(scrim, form);
-        titleInput.focus();
+        if (!titleInput.value) titleInput.focus();
       }
-      async function sendMessage(path, extra, button, error, done) {
-        const current = profile();
-        button.disabled = true;
-        button.textContent = "signing…";
+      async function sendPost(path, extra, sendButton, error, done) {
+        sendButton.disabled = true;
+        const idle = sendButton.innerHTML;
+        if (sendButton.classList.contains("btn")) sendButton.textContent = "Signing…";
         error.textContent = "";
         try {
-          const data = await getJson(path, { method: "POST", body: JSON.stringify({ ...extra, seed: current.seed, disclosure: current.disclosure, alias: current.alias, showFingerprint: current.showFingerprint }) });
-          if (!data.id) throw new Error("logos.dev did not take that.");
+          const data = await post(path, Object.assign({ forum }, extra));
+          if (!data.id) throw new Error("That was not signed.");
           if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
           done();
+          if (data.pending) toast("Signed. logos.dev hasn't taken it yet: the phone keeps trying.");
           load(true).catch(() => {});
         } catch (err) {
           error.textContent = err instanceof Error ? err.message : "That was not sent.";
-          button.disabled = false;
-          button.textContent = path === "/api/topic" ? "post" : "reply";
+          if (err && err.status === 409) error.textContent += " You can post anyway from Profile → Account.";
+          sendButton.disabled = false;
+          sendButton.innerHTML = idle;
         }
       }
-      function paintSimple(title, node) {
-        page.append(el("h1", "", title));
-        page.append(node);
+
+      // ── Sheets ────────────────────────────────────────────────────────────
+      function paintSheet() {
+        const form = el("form", "sheet");
+        const error = el("p", "error", "");
+        const close = () => { sheet = null; repaint(); };
+        const actions = el("div", "actions");
+        form.append(el("div", "grab"));
+        const menuItem = (ic, title, meta, onClick, cls) => {
+          const item = button(null, "menuitem " + (cls || ""), onClick);
+          const grow = el("span", "grow");
+          grow.append(document.createTextNode(title));
+          if (meta) grow.append(el("span", "meta", meta));
+          item.append(icon(ic), grow);
+          return item;
+        };
+        if (sheet.kind === "forums") {
+          form.append(el("h2", "", "Switch forum"));
+          form.append(menuItem("globe", "Public", "everyone on logos.dev", () => { setForum(PUBLIC); sheet = null; repaint(); }));
+          for (const f of (me && me.forums) || []) form.append(menuItem("lock", f.name, unreadIn(f.id) ? unreadIn(f.id) + " new replies" : "private", () => { setForum(f.id); sheet = null; repaint(); }));
+          form.append(menuItem("plus", "New private forum", "", () => { sheet = { kind: "newForum" }; repaint(); }));
+          form.append(menuItem("link", "Join with an invite link", "", () => { sheet = { kind: "join" }; repaint(); }));
+        } else if (sheet.kind === "forumMenu") {
+          form.append(el("h2", "", forumName(sheet.id)));
+          form.append(menuItem("link", "Share invite link", "anyone with it can read and post", () => { sheet = { kind: "invite", id: sheet.id }; repaint(); }));
+          form.append(menuItem("leave", "Leave forum", "forget its key and posts on this phone", () => { sheet = { kind: "leave", id: sheet.id }; repaint(); }, "danger"));
+        } else if (sheet.kind === "postMenu") {
+          const item = sheet.item;
+          form.append(el("h2", "", sheet.topic ? item.title || "Topic" : "Reply"));
+          if (sheet.topic && forum === PUBLIC) form.append(menuItem("link", "Copy link", "opens this thread in Forumer, here or on a desktop", () => copyText(topicLink(item), false).then(() => { sheet = null; toast("Link copied."); }, () => toast("Could not copy."))));
+          form.append(menuItem("copy", "Copy text", "", () => copyText(sheet.topic ? (item.title || "") + "\n\n" + (item.body || "") : item.body || "", false).then(() => { sheet = null; toast("Copied."); }, () => {})));
+          if (item.persona && !item.mine) form.append(menuItem("mute", mutes.has(item.persona) ? "Unmute " + item.persona : "Mute " + item.persona, "hide this persona's posts on this phone", () => { sheet = { kind: "mute", persona: item.persona }; repaint(); }));
+        } else if (sheet.kind === "newForum") {
+          const name = el("input", "f");
+          name.type = "text"; name.maxLength = 64; name.placeholder = "e.g. Reading group"; name.required = true;
+          const make = el("button", "btn accent", "Create");
+          make.type = "submit";
+          actions.append(button("Cancel", "btn line", close), make);
+          form.append(el("h2", "", "New private forum"), el("p", "sub", "Only people you give its invite link can read and post. There's no admin: anyone with the link can share it on, and nobody can be removed. If a link leaks, make a new forum."), el("label", "f", "Name"), name, el("p", "hint", "The name travels in the invite link."), error, actions);
+          form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            try {
+              const made = await post("/api/forums/create", { name: name.value.trim() });
+              me = made.me;
+              setForum(made.forum.id);
+              screen = "home";
+              sheet = { kind: "invite", id: made.forum.id };
+              repaint();
+            } catch (err) { error.textContent = err.message; }
+          });
+          setTimeout(() => name.focus(), 0);
+        } else if (sheet.kind === "join") {
+          const link = el("textarea", "f");
+          link.placeholder = "Paste the invite link";
+          link.style.minHeight = "90px";
+          const join = el("button", "btn accent", sheet.key ? "Join" : "Join");
+          join.type = "submit";
+          actions.append(button("Cancel", "btn line", close), join);
+          form.append(el("h2", "", sheet.key ? "Join “" + sheet.name + "”?" : "Join a private forum"));
+          if (sheet.key) form.append(el("p", "sub", "This link invites you to “" + sheet.name + "”. Joining lets you read and post there. The link is the forum's key: whoever gave it to you, and anyone they shared it with, is in it too."));
+          else form.append(el("p", "sub", "An invite link is the forum's key. Joining lets you read and post there."), link);
+          form.append(error, actions);
+          form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const parsed = sheet.key ? sheet : parseLink(link.value);
+            if (!parsed || !parsed.key) { error.textContent = "That is not a Forumer invite link."; return; }
+            try {
+              const joined = await post("/api/forums/join", { key: parsed.key, name: parsed.name });
+              me = joined.me;
+              setForum(joined.forum.id);
+              screen = "home";
+              sheet = null;
+              repaint();
+            } catch (err) { error.textContent = err.message; }
+          });
+        } else if (sheet.kind === "invite") {
+          form.append(el("h2", "", "Invite to “" + forumName(sheet.id) + "”"), el("p", "sub", "The link is the forum's key: anyone who has it can read everything in the forum and post there. Send it only to people you mean to invite, over a channel you trust."), error);
+          const copy = button("Copy invite link", "btn accent", async () => {
+            try {
+              const data = await getJson("/api/forums/invite?id=" + sheet.id);
+              await copyText(data.link, true);
+              error.textContent = "";
+              copy.textContent = "Copied";
+            } catch (err) { error.textContent = err.message; }
+          });
+          actions.append(button("Done", "btn line", close), copy);
+          form.append(actions);
+        } else if (sheet.kind === "leave") {
+          form.append(el("h2", "", "Leave “" + forumName(sheet.id) + "”?"), el("p", "sub", "This phone forgets the forum's key and its posts. To come back you need the invite link again. Others in the forum are not told."), error);
+          actions.append(button("Cancel", "btn line", close), button("Leave", "btn danger", async () => {
+            try {
+              me = (await post("/api/forums/leave", { id: sheet.id })).me;
+              setForum(PUBLIC);
+              screen = "home";
+              sheet = null;
+              repaint();
+            } catch (err) { error.textContent = err.message; }
+          }));
+          form.append(actions);
+        } else if (sheet.kind === "mute") {
+          const on = mutes.has(sheet.persona);
+          form.append(el("h2", "", (on ? "Unmute " : "Mute ") + sheet.persona), el("p", "sub", on ? "Show this persona's posts again." : "Hide this persona's posts and replies on this phone. It isn't told, and nothing changes for anyone else. A persona can post under a new one, so muting can't keep anyone out."), error);
+          actions.append(button("Cancel", "btn line", close), button(on ? "Unmute" : "Mute", "btn accent", async () => {
+            const next = new Set(mutes);
+            if (on) next.delete(sheet.persona); else next.add(sheet.persona);
+            try {
+              await post("/api/private", { name: "mutes", text: JSON.stringify([...next]) });
+              mutes = next;
+              sheet = null;
+              repaint();
+            } catch (err) { error.textContent = err.message; }
+          }));
+          form.append(actions);
+        }
+        form.addEventListener("submit", (event) => event.preventDefault());
+        const scrim = el("div", "scrim");
+        scrim.addEventListener("click", close);
+        document.body.append(scrim, form);
       }
+
+      // ── Profile and settings ──────────────────────────────────────────────
+      async function saveSettings(changes) {
+        try {
+          me = (await post("/api/settings", changes)).me;
+          screenError = "";
+        } catch (err) {
+          screenError = err.message;
+        }
+        repaint();
+      }
+      function groupItem(ic, title, meta, onClick, right) {
+        const item = button(null, "menuitem", onClick || (() => {}));
+        const grow = el("span", "grow");
+        grow.append(document.createTextNode(title));
+        if (meta) grow.append(el("span", "meta", meta));
+        item.append(icon(ic), grow);
+        if (right) item.append(right);
+        return item;
+      }
+      function paintProfile() {
+        const dark = document.documentElement.dataset.theme === "dark";
+        page.append(titleBar("Profile", null, [roundButton(dark ? "sun" : "moon", "Theme", toggleTheme)]));
+        const head = el("div", "profile-head");
+        head.append(avatar({ persona: me.persona, author: me.alias || me.persona }, "lg"), el("h2", "", me.alias || me.label), el("div", "meta mono selectable", me.persona));
+        page.append(head);
+        page.append(el("p", "error", screenError));
+        if (me.restoring) {
+          const n = el("div", "notice");
+          n.append(document.createTextNode("Restoring: posting waits until this account's history has arrived, so a persona you used elsewhere isn't handed out again. "));
+          n.append(button("Post anyway", "linkbtn", async () => { try { me = (await post("/api/restore/finish")).me; repaint(); } catch (err) { screenError = err.message; repaint(); } }));
+          page.append(n);
+        }
+        page.append(el("div", "group-label", "Persona rotation"));
+        const seg = el("div", "seg");
+        for (const p of ["keep", "manual", "auto"]) seg.append(button(p[0].toUpperCase() + p.slice(1), me.policy === p ? "on" : "", () => saveSettings({ policy: p })));
+        page.append(seg, el("p", "hint", me.policy === "keep" ? "One persona for everything." : me.policy === "manual" ? "The same persona until you rotate." : "A new persona for every post."));
+        if (me.policy !== "auto") page.append(button("Rotate to a new persona", "btn line", async () => {
+          try { me = (await post("/api/rotate")).me; toast("Now posting as " + me.persona); } catch (err) { screenError = err.message; repaint(); }
+        }));
+        page.append(el("div", "group-label", "Post as, by default"));
+        const seg2 = el("div", "seg");
+        for (const option of ["persona", "alias", "anonymous"]) seg2.append(button(option === "alias" && me.alias ? me.alias : option[0].toUpperCase() + option.slice(1), me.disclosure === option ? "on" : "", () => saveSettings({ disclosure: option })));
+        page.append(seg2, el("p", "hint", "You can still change it on each post."));
+        page.append(el("div", "group-label", "Alias"));
+        // Saved only with Save (or Enter): typing alone changes nothing.
+        const aliasForm = el("form", "save-row");
+        const alias = el("input", "f");
+        alias.type = "text";
+        alias.maxLength = 32;
+        alias.value = aliasDraft != null ? aliasDraft : me.alias || "";
+        alias.placeholder = "e.g. night owl";
+        const saveAlias = el("button", "btn accent", "Save");
+        saveAlias.type = "submit";
+        const aliasChanged = () => alias.value.trim() !== (me.alias || "");
+        saveAlias.disabled = !aliasChanged();
+        alias.addEventListener("input", () => { aliasDraft = alias.value; saveAlias.disabled = !aliasChanged(); });
+        aliasForm.addEventListener("submit", async (event) => {
+          event.preventDefault();
+          if (!aliasChanged()) return;
+          saveAlias.disabled = true;
+          saveAlias.textContent = "Saving…";
+          alias.blur();
+          await saveSettings({ alias: alias.value.trim() });
+          if (!screenError) { aliasDraft = null; toast(alias.value.trim() ? "Alias saved." : "Alias removed."); }
+        });
+        aliasForm.append(alias, saveAlias);
+        page.append(aliasForm, el("p", "hint", "A display name, always shown next to the persona's fingerprint. Leave it empty and save to remove it."));
+
+        page.append(el("div", "group-label", "Activity"));
+        const g1 = el("div", "group");
+        const pending = ((feed && feed.pending) || []).length;
+        g1.append(groupItem("clock", "Waiting to send", pending ? pending + " post" + (pending === 1 ? "" : "s") + " not taken by logos.dev yet" : "Nothing waiting", () => { screen = "missed"; repaint(); }, pending ? el("span", "badge", String(pending)) : null));
+        g1.append(groupItem("mute", "Muted personas", mutes.size ? mutes.size + " muted" : "None", () => { screen = "settings"; repaint(); }));
+        page.append(g1);
+        page.append(el("div", "group-label", "Account"));
+        const g2 = el("div", "group");
+        g2.append(groupItem("key", "Account & security", me.label + " · password, recovery phrase", () => { screen = "settings"; repaint(); }));
+        g2.append(groupItem("globe", "Network", connectionText(), () => {}, el("span", "status", "")));
+        g2.append(groupItem("lock", "Lock", "Lock the account until you unlock it again", lock));
+        page.append(g2);
+        page.append(el("p", "hint", "Forumer v0.17.0 · an independent community project, not made or endorsed by Logos or the IFT."));
+      }
+      function paintSettings() {
+        const bar = el("div", "backbar");
+        bar.append(roundButton("back", "Back", () => goTab("profile")), el("div", "crumb", "Profile"));
+        page.append(bar, titleBar("Account", el("div", "sub", me.label + " · kept on this phone, encrypted with your password, out of backups"), []));
+        page.append(el("p", "error", screenError));
+        page.append(el("div", "group-label", "Change password"));
+        const oldPw = el("input", "f"); oldPw.type = "password"; oldPw.placeholder = "Current password"; oldPw.autocomplete = "current-password";
+        const newPw = el("input", "f"); newPw.type = "password"; newPw.placeholder = "New password (8+ characters)"; newPw.autocomplete = "new-password";
+        newPw.style.marginTop = "8px";
+        page.append(oldPw, newPw);
+        const change = button("Change password", "btn line", async () => {
+          if (newPw.value.length < 8) { screenError = "The new password must be at least 8 characters."; repaint(); return; }
+          try { me = (await post("/api/account/password", { oldPassword: oldPw.value, newPassword: newPw.value })).me; screenError = ""; toast("Password changed."); }
+          catch (err) { screenError = err.message; repaint(); }
+        });
+        change.style.marginTop = "10px";
+        page.append(change);
+        page.append(el("div", "group-label", "Recovery phrase"), el("p", "hint", "Shown once, when the account was made. It also restores this account in Forumer on a desktop. Lost it? While you still know the password, make a new account and move to it."));
+        page.append(el("div", "group-label", "Muted personas"));
+        const g = el("div", "group");
+        if (!mutes.size) g.append(el("p", "hint", "None"));
+        for (const persona of mutes) g.append(groupItem("mute", persona, "", () => {}, button("Unmute", "btn line", () => { sheet = { kind: "mute", persona }; repaint(); })));
+        page.append(g);
+        page.append(el("div", "group-label", "Network"), el("p", "hint", connectionText() + ". This phone is a light client of logos.dev (store, light push, filter). The nodes serving it see its IP address and which forum topics it follows, not what's in private forums."));
+        page.append(el("div", "group-label", "Pictures and videos"), el("p", "hint", "Posts show the small previews that travel with them. Attaching pictures and videos, and opening them at full size, is in Forumer on a desktop."));
+        page.append(button("Lock", "btn accent big", lock));
+      }
+      function paintMissed() {
+        const bar = el("div", "backbar");
+        bar.append(roundButton("back", "Back", () => goTab("profile")), el("div", "crumb", "Profile"));
+        page.append(bar, titleBar("Waiting to send", el("div", "sub", "Signed posts logos.dev hasn't taken yet"), [roundButton("refresh", "Check now", () => load(true))]));
+        const ids = new Set((feed && feed.pending) || []);
+        const rows = ((feed && feed.topics) || []).concat((feed && feed.replies) || []).filter((p) => ids.has(p.id));
+        if (feed && feed.sendProblem) page.append(el("div", "notice", "Last try: " + feed.sendProblem));
+        if (!rows.length) page.append(emptyState("clock", "Nothing waiting."));
+        for (const p of rows) {
+          const card = el("div", "card");
+          card.append(whoRow(p));
+          card.append(el("p", "body", p.title || p.body || ""));
+          page.append(card);
+        }
+        page.append(el("p", "hint", "The phone keeps trying while the app is open: right away, then after 5 s, then twice as long each time, up to every 5 min, for a day. A post leaves this list as soon as it reaches the network, even if that's by another peer asking for it."));
+      }
+      function toggleTheme() {
+        const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        document.documentElement.dataset.theme = next;
+        localStorage.setItem(THEME_KEY, next);
+        repaint();
+      }
+
+      // ── Painting ──────────────────────────────────────────────────────────
       function snapshot() {
-        return { screen, openId, parentId, domain, query, composer: !!composer };
+        return { screen, openId, parentId, domain, query: "", forum, composer: !!composer };
       }
       function viewKey(state) {
         if (!state) return "";
-        return [state.screen, state.openId || "", state.domain || "", state.composer ? "1" : "0"].join("|");
+        return [state.screen, state.openId || "", state.domain || "", state.forum || "", state.composer ? "1" : "0"].join("|");
       }
       function commitView() {
         if (!historyReady || restoring) return;
@@ -705,10 +1575,7 @@
         const entry = Object.assign({ depth: changed ? depth + 1 : depth }, next);
         if (changed) history.pushState(entry, "");
         else history.replaceState(entry, "");
-        if (changed) {
-          const scroller = document.querySelector("main");
-          if (scroller) scroller.scrollTop = 0;
-        }
+        if (changed) view.scrollTop = 0;
       }
       function dismissComposer() {
         if (history.state && history.state.composer && history.state.depth > 0) {
@@ -716,105 +1583,39 @@
           return;
         }
         composer = false;
-        paint.last = "";
-        paint();
+        repaint();
       }
       function paint() {
-        paintChrome();
-        const typing = !restoring && document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName) && document.activeElement !== search;
-        const signature = [screen, openId || "", parentId || "", domain, query, composer, (feed && feed.topics || []).length, (feed && feed.replies || []).length, feed && feed.syncing, feed && feed.archive && feed.archive.state, profile().disclosure].join("|");
+        if (!me) return;
+        const active = document.activeElement;
+        const typing = !restoring && active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName) && !active.closest(".searchbox");
+        const signature = [screen, forum, openId || "", parentId || "", domain, composer, sheet && sheet.kind, toastText, searching, followFilter, (feed && feed.topics || []).length, (feed && feed.replies || []).length, (feed && feed.pending || []).length, feed && feed.syncing, feed && feed.archive && feed.archive.state, feed && feed.previews, feed && feed.error, relay && relay.state, me.disclosure, me.policy, me.persona, me.alias, (me.forums || []).length, (me.followed || []).length, mutes.size, previewUrls.size, screenError, unreadIn(), replyAs, document.documentElement.dataset.theme].join("|");
         if (typing || signature === paint.last) return;
         paint.last = signature;
+        const scrollTop = view.scrollTop;
+        stopWatchingSeen();
         page.innerHTML = "";
-        document.querySelectorAll(".scrim, .sheet").forEach((node) => node.remove());
-        if (composer) paintComposer();
+        page.className = "page";
+        bottom.innerHTML = "";
+        listHost = null;
+        document.querySelectorAll(".scrim, .sheet, .toast").forEach((node) => node.remove());
+        if (me.restoring && screen !== "profile") page.append(el("p", "notice", "Restoring this account: posting waits until its history has arrived (about a minute after the first answer from logos.dev)."));
         if (screen === "thread" && openId) paintThread();
-        else if (screen === "replies") {
-          const mine = new Set(mineTopics().map((topic) => topic.id));
-          const rows = ((feed && feed.replies) || []).filter((reply) => mine.has(reply.root));
-          const box = el("div");
-          if (!rows.length) box.append(el("p", "empty", "nothing yet. when someone answers you, or replies in a thread you started or joined, it shows up here, even for posts you made anonymously."));
-          for (const reply of rows) box.append(el("p", "body", reply.body || ""), el("p", "meta", (reply.author || "") + " · " + ago(reply.timestampMs)));
-          paintSimple("replies", box);
-        } else if (screen === "missed") {
-          const box = el("div");
-          box.append(el("p", "soon", "nothing waiting. posts that can't reach the network stay here and are retried automatically: after 15 s, 30 s, 1 min, 2 min, 4 min, then every 5 min."));
-          const button = el("button", "primary", "retry all");
-          button.type = "button";
-          button.addEventListener("click", () => load(true));
-          box.append(button);
-          paintSimple("missed", box);
-        } else if (screen === "mine") {
-          const rows = mineTopics();
-          const box = el("div");
-          if (!rows.length) box.append(el("p", "empty", "nothing yet. your topics and replies will collect here."));
-          for (const topic of rows) box.append(topicButton(topic));
-          paintSimple("my posts", box);
-        } else if (screen === "chats") {
-          const box = el("div");
-          box.append(el("p", "sub", "private messages between personas, end-to-end encrypted. coming in a later version."));
-          box.append(el("p", "", "how it will work"));
-          box.append(el("p", "soon", "open someone's persona from a post and start a chat. messages go only to that persona, are encrypted on your device, and never reveal your other personas. there are no group chats."));
-          paintSimple("chats", box);
-        }
+        else if (screen === "following") paintFollowing();
+        else if (screen === "forums") paintForums();
+        else if (screen === "replies") paintReplies();
         else if (screen === "profile") paintProfile();
         else if (screen === "settings") paintSettings();
-        else if (screen === "backup") paintBackup();
-        else paintHome();
+        else if (screen === "missed") paintMissed();
+        else { screen = "home"; paintHome(); }
+        paintTabs();
+        // Detail screens (a thread) use the whole height; the reply bar sits at the bottom.
+        document.body.classList.toggle("detail", screen === "thread");
+        if (composer) paintComposer();
+        if (sheet) paintSheet();
+        if (toastText) document.body.append(el("div", "notice toast", toastText));
+        view.scrollTop = scrollTop;
         commitView();
-      }
-      function paintProfile() {
-        const signing = profile();
-        const box = el("div");
-        box.append(el("p", "sub", "a persona is a key made from your identity. anyone can check a post was signed by it; nobody can tell two of your personas belong to the same person."));
-        const choices = el("div", "chips");
-        for (const option of ["persona", "alias", "anonymous"]) choices.append(chip(option, signing.disclosure === option, () => { save({ ...profile(), disclosure: option }); paint(); }));
-        const alias = el("input");
-        alias.type = "text";
-        alias.maxLength = 32;
-        alias.value = signing.alias || "";
-        alias.placeholder = "e.g. night owl";
-        alias.addEventListener("change", () => save({ ...profile(), alias: alias.value }));
-        box.append(el("p", "", "post as, by default"), el("p", "meta", "you can still change it on each post"), choices, el("p", "", "alias"), el("p", "meta", "a display name, shown next to the persona"), alias);
-        paintSimple("profile", box);
-      }
-      function paintSettings() {
-        const box = el("div");
-        const toggle = el("button", "primary", document.documentElement.dataset.theme === "dark" ? "light theme" : "dark theme");
-        toggle.type = "button";
-        toggle.addEventListener("click", () => document.querySelector("#theme").click());
-        box.append(el("p", "soon", connectionText()), toggle);
-        paintSimple("settings", box);
-      }
-      function paintBackup() {
-        const box = el("div");
-        box.append(el("p", "soon", "anyone who sees it can post as you, so check nobody is looking."));
-        const reveal = el("button", "ghost", "show phrase");
-        reveal.type = "button";
-        const shown = el("p", "meta", "");
-        reveal.addEventListener("click", () => { shown.textContent = profile().seed; });
-        const restore = el("input");
-        restore.type = "text";
-        restore.placeholder = "paste a 64-character key";
-        const saveKey = el("button", "primary", "restore");
-        saveKey.type = "button";
-        const error = el("p", "error", "");
-        saveKey.addEventListener("click", () => {
-          const seed = restore.value.trim().toLowerCase();
-          if (!/^[0-9a-f]{64}$/.test(seed)) { error.textContent = "That key should be 64 hex characters."; return; }
-          save({ ...profile(), seed });
-          error.textContent = "";
-          shown.textContent = "restored";
-        });
-        box.append(reveal, shown, el("label", "", "restore"), restore, saveKey, error);
-        paintSimple("backup", box);
-      }
-      async function identify() {
-        try {
-          const current = profile();
-          me = await getJson("/api/who", { method: "POST", body: JSON.stringify(current) });
-          paintChrome();
-        } catch {}
       }
       let loading = null;
       function load(force) {
@@ -824,42 +1625,33 @@
         return run;
       }
       async function loadNow(force) {
-        const state = await getJson("/api/status").catch((error) => ({ detail: error.message, state: "down" }));
-        feed = await getJson(force ? "/api/feed?force=1" : "/api/feed").catch((error) => ({ status: "unreachable", error: error.message, topics: [], replies: [], syncing: false }));
-        if (state.state === "down" && (!feed.topics || !feed.topics.length)) feed = { ...feed, error: (state.detail || "Connecting to logos.dev from this phone.").replace(/this computer/g, "this phone") };
+        if (!me) return;
+        const wanted = forum;
+        relay = await getJson("/api/status").catch((error) => ({ detail: error.message, state: "down" }));
+        let next;
+        try {
+          next = await getJson("/api/feed?forum=" + encodeURIComponent(wanted) + (force ? "&force=1" : ""));
+        } catch (error) {
+          if (error.status === 401) { showLogin(); return; }
+          next = { status: "unreachable", error: error.message, topics: [], replies: [], syncing: false };
+        }
+        if (wanted !== forum) return;
+        next.previews = ((next.topics || []).concat(next.replies || [])).reduce((n, p) => n + (p.media || []).filter((m) => m.preview).length, 0);
+        feed = next;
         paint();
       }
-      search.addEventListener("input", () => { query = search.value; screen = "home"; paint(); });
-      document.querySelector("#menu").addEventListener("click", () => {
-        if (sidebar.classList.contains("open")) closeDrawer();
-        else openDrawer();
-      });
-      document.querySelector("#close-drawer").addEventListener("click", closeDrawer);
-      for (const brand of document.querySelectorAll("[data-home]")) {
-        brand.addEventListener("click", () => {
-          screen = "home"; openId = null; parentId = null; domain = ""; query = ""; search.value = ""; composer = false;
-          closeDrawer();
-          paint();
-          const scroller = document.querySelector("main");
-          if (scroller) scroller.scrollTop = 0;
-        });
-      }
-      document.querySelector("#persona").addEventListener("click", () => {
-        screen = "profile";
-        composer = false;
-        closeDrawer();
-        paint();
-      });
+
+      // ── Back button, keyboard ─────────────────────────────────────────────
       window.forumerBack = function () {
         if (!document.querySelector("#login").hidden) return false;
-        if (sidebar.classList.contains("open")) {
-          closeDrawer();
-          return true;
-        }
+        if (closeViewer()) return true;
+        if (sheet) { sheet = null; repaint(); return true; }
+        if (searching) { searching = false; query = ""; repaint(); return true; }
         if (history.state && history.state.depth > 0) {
           history.back();
           return true;
         }
+        if (screen !== "home") { goTab("home"); return true; }
         return false;
       };
       window.addEventListener("popstate", (event) => {
@@ -870,72 +1662,127 @@
         openId = state.openId || null;
         parentId = state.parentId || null;
         domain = state.domain || "";
-        query = state.query || "";
         composer = !!state.composer;
-        search.value = query;
-        closeDrawer();
-        paint.last = "";
-        paint();
+        sheet = null;
+        const nextForum = state.forum && me && (state.forum === PUBLIC || (me.forums || []).some((f) => f.id === state.forum)) ? state.forum : PUBLIC;
+        if (nextForum !== forum) setForum(nextForum);
+        repaint();
         restoring = false;
-        const scroller = document.querySelector("main");
-        if (scroller) scroller.scrollTop = 0;
+        view.scrollTop = 0;
       });
-      history.replaceState(Object.assign({ depth: 0 }, snapshot()), "");
-      historyReady = true;
       if (history.scrollRestoration) history.scrollRestoration = "manual";
-      drawerScrim.addEventListener("click", closeDrawer);
-      let swipeX = null;
-      sidebar.addEventListener("touchstart", (event) => { swipeX = event.touches[0].clientX; }, { passive: true });
-      sidebar.addEventListener("touchend", (event) => {
-        if (swipeX !== null && swipeX - event.changedTouches[0].clientX > 60) closeDrawer();
-        swipeX = null;
+      // While typing, the tab bar and the floating button step aside, and the
+      // field being typed in (with its send button) stays in view above the
+      // keyboard. The app's window already shrinks to the space above it.
+      // Only the field's own scrolling box moves, and only as far as needed.
+      // (Scrolling to the form's submit button jumped the new-topic sheet back
+      // to its Post button at the top, under which the field being typed in
+      // disappeared; scrollIntoView also moved boxes that shouldn't scroll.)
+      function keepFocusedInView() {
+        const field = document.activeElement;
+        if (!field || !/^(INPUT|TEXTAREA)$/.test(field.tagName)) return;
+        if (field.closest(".composebar")) return; // the reply bar already sits just above the keyboard
+        const host = field.closest(".sheet, #view, #login");
+        if (!host) return;
+        const box = field.getBoundingClientRect();
+        const area = host.getBoundingClientRect();
+        if (box.height >= area.height - 24) return; // taller than the space: the caret keeps itself in view
+        if (box.bottom > area.bottom - 12) host.scrollTop += box.bottom - area.bottom + 12;
+        else if (box.top < area.top + 12) host.scrollTop -= area.top + 12 - box.top;
+      }
+      document.addEventListener("focusin", (event) => {
+        if (/^(INPUT|TEXTAREA)$/.test(event.target.tagName) && event.target.type !== "checkbox") document.body.classList.add("typing");
+        setTimeout(keepFocusedInView, 300);
       });
-      document.querySelector("#theme").addEventListener("click", () => {
-        const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-        document.documentElement.dataset.theme = next;
-        localStorage.setItem(THEME_KEY, next);
-        document.querySelector("#theme").textContent = next === "dark" ? "☀" : "☾";
-      });
-      let appStarted = false;
-      function enterApp() {
-        document.body.classList.remove("locked");
+      document.addEventListener("focusout", () => setTimeout(() => {
+        const a = document.activeElement;
+        if (!a || !/^(INPUT|TEXTAREA)$/.test(a.tagName)) { document.body.classList.remove("typing"); paint(); }
+      }, 50));
+      window.addEventListener("resize", () => setTimeout(keepFocusedInView, 50));
+      document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && me) repaint(); });
+
+      // ── Account: lock screen ──────────────────────────────────────────────
+      let refresher = null;
+      async function enterApp(next) {
+        me = next;
+        for (const key of OLD_KEYS) localStorage.removeItem(key);
+        try {
+          const saved = await getJson("/api/private?name=mutes");
+          const parsed = saved.text ? JSON.parse(saved.text) : [];
+          mutes = new Set(Array.isArray(parsed) ? parsed.filter((p) => typeof p === "string") : []);
+        } catch { mutes = new Set(); }
+        if (forum !== PUBLIC && !(me.forums || []).some((f) => f.id === forum)) forum = PUBLIC;
         document.querySelector("#login").hidden = true;
-        if (appStarted) {
-          paint.last = "";
-          paint();
-          return;
+        appEl.hidden = false;
+        secureScreen(false);
+        if (!historyReady) {
+          history.replaceState(Object.assign({ depth: 0 }, snapshot()), "");
+          historyReady = true;
         }
-        appStarted = true;
-        paint();
-        identify();
-        (async function start() {
-        for (let attempt = 0; attempt < 8; attempt++) {
-          try {
-            await load(false);
-            setInterval(() => { load(false).catch(() => {}); }, 4000);
-            return;
-          } catch (error) {
-            conn.textContent = error instanceof Error ? error.message : "Could not reach logos.dev.";
-            await new Promise((resolve) => setTimeout(resolve, 400));
-          }
-        }
-      })();
+        repaint();
+        if (pendingLink) { const link = pendingLink; pendingLink = null; openLink(parseLink(link)); }
+        load(true).catch(() => {});
+        if (!refresher) refresher = setInterval(() => { if (me) load(false).catch(() => {}); }, 4000);
+      }
+      async function lock() {
+        try { await post("/api/account/lock"); } catch {}
+        me = null; feed = null; sheet = null; composer = false; screen = "home"; openId = null;
+        for (const url of previewUrls.values()) URL.revokeObjectURL(url);
+        previewUrls.clear();
+        forgetMediaPage();
+        previewAsked.clear();
+        mutes = new Set();
+        page.innerHTML = "";
+        bottom.innerHTML = "";
+        document.querySelectorAll(".scrim, .sheet, .toast").forEach((node) => node.remove());
+        showLogin();
       }
       const loginError = document.querySelector("#login-error");
-      function showLogin(mode) {
-        const hasVault = !!localStorage.getItem(VAULT_KEY);
-        const next = mode || (hasVault ? "unlock" : "create");
-        document.body.classList.add("locked");
+      let accountList = { accounts: [] };
+      async function showLogin(mode) {
+        appEl.hidden = true;
         document.querySelector("#login").hidden = false;
-        document.querySelector("#login-back-unlock").hidden = !hasVault;
-        document.querySelector("#login-restore-back").hidden = !hasVault;
-        let label = "Main";
-        try { label = JSON.parse(localStorage.getItem(VAULT_KEY) || "{}").label || "Main"; } catch {}
-        document.querySelector("#login-label").textContent = label;
+        secureScreen(true);
+        try { accountList = await getJson("/api/accounts"); } catch { accountList = { accounts: [], selected: "" }; }
+        if (accountList.unlocked && !mode) {
+          try { const data = await getJson("/api/me"); enterApp(data.me); return; } catch {}
+        }
+        const has = (accountList.accounts || []).length > 0;
+        const next = mode || (has ? "unlock" : "create");
+        const select = document.querySelector("#login-account");
+        select.innerHTML = "";
+        for (const a of accountList.accounts || []) {
+          const option = el("option", "", a.label);
+          option.value = a.id;
+          if (a.id === accountList.selected) option.selected = true;
+          select.append(option);
+        }
+        document.querySelector("#login-back-unlock").hidden = !has;
+        document.querySelector("#login-restore-back").hidden = !has;
+        document.querySelector("#login-old").hidden = !OLD_KEYS.some((key) => localStorage.getItem(key));
         for (const panel of document.querySelectorAll("[data-login-mode]")) panel.hidden = panel.dataset.loginMode !== next;
         loginError.textContent = "";
-        const button = document.querySelector(next === "unlock" ? "#login-unlock" : next === "create" ? "#login-create" : "#login-restore");
-        if (button) button.disabled = false;
+        const target = document.querySelector(next === "unlock" ? "#login-password" : next === "create" ? "#login-name" : next === "restore" ? "#login-phrase" : "#login-phrase-saved");
+        if (target) target.focus();
+      }
+      function showPhrase(phrase, then) {
+        const words = phrase.split(" ");
+        const grid = document.querySelector("#login-phrase-words");
+        grid.innerHTML = "";
+        words.forEach((word, i) => { const cell = el("span"); cell.append(el("i", "", String(i + 1)), document.createTextNode(word)); grid.append(cell); });
+        const saved = document.querySelector("#login-phrase-saved");
+        const done = document.querySelector("#login-phrase-done");
+        saved.checked = false;
+        done.disabled = true;
+        saved.onchange = () => { done.disabled = !saved.checked; };
+        done.onclick = () => { grid.innerHTML = ""; then(); };
+        for (const panel of document.querySelectorAll("[data-login-mode]")) panel.hidden = panel.dataset.loginMode !== "phrase";
+        loginError.textContent = "";
+      }
+      function passwordProblem(password, again) {
+        if (again !== undefined && password !== again) return "The passwords don't match.";
+        if (password.length < 8) return "The password must be at least 8 characters.";
+        return "";
       }
       document.querySelector("#login").addEventListener("click", (event) => {
         const goto = event.target && event.target.dataset ? event.target.dataset.loginGoto : "";
@@ -944,59 +1791,47 @@
       document.querySelector("#login-form").addEventListener("submit", async (event) => {
         event.preventDefault();
         const mode = document.querySelector("[data-login-mode]:not([hidden])").dataset.loginMode;
-        const button = document.querySelector(mode === "unlock" ? "#login-unlock" : mode === "create" ? "#login-create" : "#login-restore");
+        if (mode === "phrase") return;
+        const submit = document.querySelector(mode === "unlock" ? "#login-unlock" : mode === "create" ? "#login-create" : "#login-restore");
         loginError.textContent = "";
-        button.disabled = true;
-        const idle = button.textContent;
+        submit.disabled = true;
+        const idle = submit.textContent;
         try {
           if (mode === "unlock") {
-            button.textContent = "unlocking…";
-            await openVault(document.querySelector("#login-password").value);
-            document.querySelector("#login-password").value = "";
+            submit.textContent = "Unlocking…";
+            const password = document.querySelector("#login-password");
+            const data = await post("/api/account/unlock", { id: document.querySelector("#login-account").value, password: password.value });
+            password.value = "";
+            await enterApp(data.me);
           } else if (mode === "create") {
-            if (localStorage.getItem(VAULT_KEY)) {
-              loginError.textContent = "this phone already has an identity. unlock it to continue.";
-              return;
-            }
-            const password = document.querySelector("#login-create-pw").value;
-            const problem = passwordProblem(password, document.querySelector("#login-create-pw2").value);
+            const pw = document.querySelector("#login-create-pw");
+            const pw2 = document.querySelector("#login-create-pw2");
+            const problem = passwordProblem(pw.value, pw2.value);
             if (problem) { loginError.textContent = problem; return; }
-            button.textContent = "creating…";
-            const name = document.querySelector("#login-name").value.trim() || "Main";
-            const salt = crypto.getRandomValues(new Uint8Array(16));
-            const key = await deriveKey(password, salt, VAULT_ITER);
-            await writeVault(savedProfile() || freshProfile(), key, { salt, iter: VAULT_ITER, label: name });
-            document.querySelector("#login-create-pw").value = "";
-            document.querySelector("#login-create-pw2").value = "";
+            submit.textContent = "Creating…";
+            const data = await post("/api/account/create", { label: document.querySelector("#login-name").value.trim(), password: pw.value });
+            pw.value = ""; pw2.value = "";
+            showPhrase(data.phrase, () => enterApp(data.me));
           } else {
-            const password = document.querySelector("#login-restore-pw").value;
-            const problem = passwordProblem(password, document.querySelector("#login-restore-pw2").value);
+            const pw = document.querySelector("#login-restore-pw");
+            const pw2 = document.querySelector("#login-restore-pw2");
+            const problem = passwordProblem(pw.value, pw2.value);
             if (problem) { loginError.textContent = problem; return; }
-            const seed = document.querySelector("#login-phrase").value.trim().toLowerCase();
-            if (!/^[0-9a-f]{64}$/.test(seed)) {
-              loginError.textContent = "That key should be 64 hex characters.";
-              return;
-            }
-            button.textContent = "restoring…";
-            const name = document.querySelector("#login-restore-name").value.trim() || "Main";
-            const salt = crypto.getRandomValues(new Uint8Array(16));
-            const key = await deriveKey(password, salt, VAULT_ITER);
-            const kept = savedProfile();
-            const profileObj = kept && kept.seed === seed ? kept : { seed, disclosure: "persona", alias: "", showFingerprint: true };
-            await writeVault(profileObj, key, { salt, iter: VAULT_ITER, label: name });
-            document.querySelector("#login-phrase").value = "";
-            document.querySelector("#login-restore-pw").value = "";
-            document.querySelector("#login-restore-pw2").value = "";
+            const phraseInput = document.querySelector("#login-phrase");
+            const phrase = phraseInput.value.trim().toLowerCase().split(/\s+/).join(" ");
+            if (phrase.split(" ").length !== 24) { loginError.textContent = "A recovery phrase is 24 words."; return; }
+            submit.textContent = "Restoring…";
+            const data = await post("/api/account/restore", { phrase, label: document.querySelector("#login-restore-name").value.trim(), password: pw.value });
+            phraseInput.value = ""; pw.value = ""; pw2.value = "";
+            await enterApp(data.me);
           }
-          enterApp();
         } catch (error) {
-          loginError.textContent = error instanceof Error ? error.message : "wrong password";
+          loginError.textContent = error instanceof Error ? error.message : "That didn't work.";
         } finally {
-          button.disabled = false;
-          button.textContent = idle;
+          submit.disabled = false;
+          submit.textContent = idle;
         }
       });
-      if (localStorage.getItem(VAULT_KEY)) localStorage.removeItem(KEY);
       showLogin();
     </script>
   </body>

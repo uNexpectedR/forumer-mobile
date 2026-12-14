@@ -1,21 +1,23 @@
-Logos Forumer
-Copyright 2026 Logos Forumer contributors
+Forumer for Android
+Copyright 2026 Forumer for Android contributors, including Nenad (the first
+mobile client) and Bristin Borah.
 
 Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 Third-party material shipped in this repository or the Android app:
 
-- Forumer logo (assets/nodejs-project/logo.png, res/drawable-nodpi/forumer_logo.png)
-  from https://github.com/bristinWild/forumer, Apache License 2.0.
+- Forumer logo (assets/nodejs-project/logo.png, res/drawable-nodpi/forumer_logo.png,
+  fastlane/metadata/android/en-US/images/icon.png) from
+  https://github.com/bristinWild/forumer, Apache License 2.0.
 - Chakra Petch and Share Tech Mono fonts (assets/nodejs-project/fonts/),
   SIL Open Font License 1.1. License texts sit next to the font files.
 - nodejs-mobile runtime (libnode.so, downloaded at build time, not committed)
   from https://github.com/nodejs-mobile/nodejs-mobile, under the Node.js license.
 - npm dependencies are bundled into the app's main.js at build time under their
   own licenses; see package-lock.json.
-- forumer_core (native/forumer_core) from https://github.com/bristinWild/forumer,
-  Apache License 2.0. The phone and the laptop page call this library; they do
-  not reimplement its wire format.
+- forumer_core (native/forumer_core) from https://github.com/bristinWild/forumer
+  v0.3.0, Apache License 2.0 / MIT. The phone and the laptop page call this
+  library; they do not reimplement its wire format or its accounts.
 - nlohmann/json (native/third_party/include/nlohmann), MIT License.
 - libsodium (native/third_party/sodium-android, native/third_party/sodium-wasm),
   ISC License.

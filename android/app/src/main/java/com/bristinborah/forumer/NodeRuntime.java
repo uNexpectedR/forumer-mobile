@@ -1,4 +1,4 @@
-package dev.logos.forumermobile;
+package com.bristinborah.forumer;
 
 public final class NodeRuntime {
     private static boolean started;

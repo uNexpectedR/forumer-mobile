@@ -2,6 +2,7 @@ export { ForumerError } from "./errors.ts";
 export { base64ToBytes, bytesToBase64, fromHex, toHex } from "./bytes.ts";
 export type {
   Disclosure,
+  FeedMedia,
   FeedReply,
   FeedResponse,
   FeedTopic,

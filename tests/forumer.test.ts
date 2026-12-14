@@ -11,6 +11,7 @@ import {
   normalizeDomains,
   parseWire,
   placementProblem,
+  protocolConstants,
   publicKeyFromSeed,
   signBytes,
   signPersonaReply,
@@ -99,7 +100,7 @@ test("a signed comment verifies, and a changed body does not", async () => {
   assert.throws(() => verifyPost(signed.post, 16), /proof-of-work/i);
 });
 
-test("a name or anonymous comment is a different signature, same key", async () => {
+test("a name keeps the persona key; anonymous signs with a one-time key", async () => {
   const seed = fromHex("44".repeat(32));
   const root = "ef".repeat(16);
   const named = await signPersonaReply({
@@ -132,6 +133,30 @@ test("a name or anonymous comment is a different signature, same key", async () 
   assert.equal(hidden.author, "Anonymous");
   assert.equal(hidden.post.publicKey.length, named.post.publicKey.length);
   assert.throws(() => verifyPost(hidden.post), /proof-of-work/i);
+
+  // Forumer review F1: an anonymous post can't be linked to the persona or
+  // to another anonymous post from the same phone.
+  assert.equal(Buffer.from(named.post.publicKey).toString("hex"), Buffer.from(publicKeyFromSeed(seed)).toString("hex"));
+  assert.notEqual(Buffer.from(hidden.post.publicKey).toString("hex"), Buffer.from(publicKeyFromSeed(seed)).toString("hex"));
+  const again = await signPersonaReply({
+    body: "hello",
+    root,
+    parent: root,
+    timestampMs: 1_700_000_000_000,
+    seed,
+    powBits: 0,
+    disclosure: "anonymous",
+  });
+  assert.notEqual(Buffer.from(again.post.publicKey).toString("hex"), Buffer.from(hidden.post.publicKey).toString("hex"));
+});
+
+test("exposes Forumer 0.3.0's flood lanes and first-post work", () => {
+  const limits = protocolConstants();
+  assert.equal(limits.powPriority, 18);
+  assert.ok(limits.powPriority > limits.powPersona && limits.powPriority < limits.powAnonymous);
+  assert.equal(limits.maxTopicsPerDay, 40);
+  assert.equal(limits.maxRepliesPerDay, 240);
+  assert.equal(limits.maxRepliesPerArrival, 2 * limits.maxReplies);
 });
 
 test("a saved signing key still loads, and a chosen name is kept", () => {

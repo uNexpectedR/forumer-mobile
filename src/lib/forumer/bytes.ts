@@ -23,7 +23,8 @@ export function bytesToBase64(bytes: Uint8Array): string {
 }
 
 export function base64ToBytes(text: string): Uint8Array {
-  if (!text || text.length > 48_000) throw new ForumerError("The signed comment is missing or too large.");
+  // Image-preview pieces are the largest messages (64 KB before base64).
+  if (!text || text.length > 120_000) throw new ForumerError("The signed comment is missing or too large.");
   let binary: string;
   try {
     binary = atob(text);

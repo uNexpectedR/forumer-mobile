@@ -18,7 +18,7 @@ static void note(const char *line) {
 }
 
 extern "C" JNIEXPORT jint JNICALL
-Java_dev_logos_forumermobile_NodeRuntime_startNodeWithArguments(
+Java_com_bristinborah_forumer_NodeRuntime_startNodeWithArguments(
         JNIEnv *env,
         jclass /* cls */,
         jobjectArray arguments) {
@@ -50,7 +50,7 @@ Java_dev_logos_forumermobile_NodeRuntime_startNodeWithArguments(
     setenv("HOME", project, 1);
     setenv("USER", "android", 1);
     Dl_info info;
-    if (dladdr((void *) Java_dev_logos_forumermobile_NodeRuntime_startNodeWithArguments, &info) &&
+    if (dladdr((void *) Java_com_bristinborah_forumer_NodeRuntime_startNodeWithArguments, &info) &&
         info.dli_fname) {
         char library_path[4096];
         snprintf(library_path, sizeof(library_path), "%s", info.dli_fname);

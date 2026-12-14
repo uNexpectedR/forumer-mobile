@@ -1,0 +1,24 @@
+# The settings of Forumer's own F-Droid repository, served at
+# https://apps.bristinborah.com/fdroid/repo next to the Basecamp catalog.
+#
+# The first time, publish.sh runs `fdroid init` in ~/forumer-fdroid, which
+# writes config.yml with the keystore settings, and adds these lines to it.
+# That folder holds the repo's signing key: keep it on your own machine, back
+# it up, never commit it.
+
+repo_url: https://apps.bristinborah.com/fdroid/repo
+repo_name: Forumer
+repo_icon: icon.png
+repo_description: >-
+  Forumer for Android: a private, serverless forum on the Logos network.
+  Built and signed by Bristin Borah from https://github.com/bristinWild/forumer-mobile.
+
+# Keep the last few versions installable; older ones move to the archive.
+archive_older: 3
+archive_url: https://apps.bristinborah.com/fdroid/archive
+archive_name: Forumer archive
+archive_description: Older Forumer for Android releases.
+
+# The APK's own signature is kept: F-Droid installs it as it is, and updates
+# from GitHub Releases or a direct copy install over it.
+make_current_version_link: false

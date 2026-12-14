@@ -1,0 +1,10 @@
+First release as Forumer for Android, in step with Forumer 0.3.0 on Logos Testnet v0.4.
+
+• Forumer accounts: the desktop's vault and 24-word recovery phrase
+• Private forums with invite links
+• Persona rotation; one-time keys for anonymous posts
+• Picture previews (full size on desktop)
+• Mute, links, copy text, unread replies
+• Testnet v0.4 store nodes; unsent posts are retried
+
+New app ID: earlier test builds stay installed separately.

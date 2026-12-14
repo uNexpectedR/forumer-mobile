@@ -29,12 +29,24 @@ export type ForumerPost = {
   id: string;
 };
 
+export type FeedMedia = {
+  mime: string;
+  size: number;
+  /** A preview of this image has arrived and can be fetched. */
+  preview: boolean;
+};
+
 export type FeedTopic = {
   id: string;
   title: string;
   body: string;
   author: string;
+  /** The signing persona's fingerprint, "" for anonymous posts (one-time keys). */
+  persona?: string;
+  /** Signed by one of this account's personas. */
+  mine?: boolean;
   domains: string[];
+  media?: FeedMedia[];
   timestampMs: number;
 };
 
@@ -44,6 +56,9 @@ export type FeedReply = {
   parent: string;
   body: string;
   author: string;
+  persona?: string;
+  mine?: boolean;
+  media?: FeedMedia[];
   timestampMs: number;
 };
 
@@ -56,6 +71,7 @@ export type StoreArchive = {
 };
 
 export type FeedResponse = {
+  forum?: string;
   status: "ok" | "empty" | "unreachable";
   error?: string;
   syncing?: boolean;
@@ -112,6 +128,16 @@ export type ProtocolConstants = {
   floodWindowMs: number;
   maxTopics: number;
   maxReplies: number;
+  dayMs: number;
+  maxTopicsPerArrival: number;
+  maxRepliesPerArrival: number;
+  maxTopicsPerDay: number;
+  maxRepliesPerDay: number;
+  newKeyPerMinute: number;
+  newKeyBurst: number;
+  powPriority: number;
+  priorityPerMinute: number;
+  priorityBurst: number;
   powPersona: number;
   powAnonymous: number;
   maxBodyBytes: number;

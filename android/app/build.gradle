@@ -9,15 +9,15 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace "dev.logos.forumermobile"
+    namespace "com.bristinborah.forumer"
     compileSdk 35
 
     defaultConfig {
-        applicationId "dev.logos.forumermobile"
-        minSdk 26
+        applicationId "com.bristinborah.forumer"
+        minSdk 28
         targetSdk 35
-        versionCode 16
-        versionName "0.16.0"
+        versionCode 17
+        versionName "0.17.0"
         externalNativeBuild {
             cmake {
                 arguments "-DANDROID_STL=c++_shared"
@@ -69,7 +69,7 @@ android {
 
     sourceSets {
         main {
-            jniLibs.srcDirs = ["libnode/bin"]
+            jniLibs.srcDirs = ["libnode/bin", "../../native/storage/lib"]
         }
     }
 }

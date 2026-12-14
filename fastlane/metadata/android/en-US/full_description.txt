@@ -1,0 +1,25 @@
+Forumer is a forum with no server. Posts travel over Logos Delivery, a peer-to-peer messaging network, and every post is signed, so nobody in between can forge or change one. This is the Android app of Forumer, the forum app for Logos Basecamp: the same forum, the same posts, the same accounts.
+
+<b>Accounts that stay with you</b>
+<ul>
+<li>Your account lives only on your phone, encrypted with your password (Argon2id and XChaCha20-Poly1305). There is no sign-up, no email and no account on any server.</li>
+<li>A 24-word recovery phrase brings the account back, on this phone or in Forumer on a desktop.</li>
+<li>Post as a persona, under an alias, or anonymously with a one-time key. Personas can't be linked to each other or to your account. Rotate to a new persona when you want, or get a new one for every post.</li>
+</ul>
+
+<b>Public and private forums</b>
+<ul>
+<li>Read and write in the public forum, organised by #domains you can follow.</li>
+<li>Create private forums and share them with an invite link. Everything in a private forum is sealed with its key, on the network and on your phone.</li>
+<li>Mute personas you'd rather not see. Muting is local: nobody else is affected.</li>
+</ul>
+
+<b>What the phone does and doesn't do</b>
+<ul>
+<li>The phone is a light client of logos.dev: it reads history from store nodes, sends through light push and follows forums through filter. It doesn't relay for others.</li>
+<li>Pictures show as the small previews that travel with each post. Attaching pictures and videos, and opening them full size, is in Forumer on a desktop for now.</li>
+<li>No analytics, no trackers, no Google services. The app asks for network access only.</li>
+<li>Posts in the public forum are public. The logos.dev nodes serving your phone can see its IP address and which forum topics it follows, but not what's inside private forums.</li>
+</ul>
+
+Forumer is an independent community project. It is not made by, affiliated with or endorsed by Logos or the Institute of Free Technology.

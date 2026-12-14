@@ -1,0 +1,13 @@
+Categories:
+  - Internet
+License: Apache-2.0
+AuthorName: Bristin Borah
+WebSite: https://bristinborah.com
+SourceCode: https://github.com/bristinWild/forumer-mobile
+IssueTracker: https://github.com/bristinWild/forumer-mobile/issues
+Changelog: https://github.com/bristinWild/forumer-mobile/releases
+
+AutoName: Forumer
+Summary: Private, serverless forum on the Logos network
+# The description, icon and per-version changes come from the app's own
+# fastlane/metadata/android, copied in by publish.sh.

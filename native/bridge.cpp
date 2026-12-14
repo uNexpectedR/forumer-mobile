@@ -1,4 +1,5 @@
 #include "bridge.h"
+#include "bridge_internal.h"
 
 #include <sodium.h>
 
@@ -18,7 +19,7 @@
 #include "forumer_core/thread.h"
 
 namespace forumer_bridge {
-namespace {
+namespace detail {
 
 using json = nlohmann::json;
 using forumer::Bytes;
@@ -43,7 +44,7 @@ void ensureCrypto() {
     (void)ready;
 }
 
-std::string fail(const std::string& error, int status = 400) {
+std::string fail(const std::string& error, int status) {
     return json{{"ok", false}, {"error", error}, {"status", status}}.dump();
 }
 
@@ -63,7 +64,9 @@ std::string b64(const uint8_t* data, size_t size) {
 std::string b64(const std::vector<uint8_t>& bytes) { return b64(bytes.data(), bytes.size()); }
 
 bool unb64(const std::string& text, std::vector<uint8_t>& out) {
-    if (text.empty() || text.size() > 80'000) return false;
+    // Image-preview pieces (mprev) are the largest messages, up to
+    // sync::kMaxPreviewPayload bytes before base64.
+    if (text.empty() || text.size() > 200'000) return false;
     out.assign(text.size(), 0);
     size_t len = 0;
     if (sodium_base642bin(out.data(), out.size(), text.data(), text.size(), nullptr, &len, nullptr,
@@ -221,6 +224,16 @@ std::string constants() {
                         {"floodWindowMs", flood::kWindowMs},
                         {"maxTopics", flood::kMaxTopics},
                         {"maxReplies", flood::kMaxReplies},
+                        {"dayMs", flood::kDayMs},
+                        {"maxTopicsPerArrival", flood::maxPerArrival(post::Kind::Post)},
+                        {"maxRepliesPerArrival", flood::maxPerArrival(post::Kind::Reply)},
+                        {"maxTopicsPerDay", flood::maxPerDay(post::Kind::Post)},
+                        {"maxRepliesPerDay", flood::maxPerDay(post::Kind::Reply)},
+                        {"newKeyPerMinute", flood::kNewKeyPerMinute},
+                        {"newKeyBurst", flood::kNewKeyBurst},
+                        {"powPriority", flood::kPriorityPowBits},
+                        {"priorityPerMinute", flood::kPriorityPerMinute},
+                        {"priorityBurst", flood::kPriorityBurst},
                         {"powPersona", kPowBits},
                         {"powAnonymous", kAnonymousPowBits},
                         {"maxBodyBytes", post::kMaxBody},
@@ -287,6 +300,15 @@ std::string signPost(const json& req) {
     if (!disclosure) return fail("Choose persona, a name, or anonymous.");
     auto persona = personaFromSeed(req.value("seedHex", ""));
     if (!persona) return fail("The signing key on this phone is missing.");
+    if (*disclosure == identity::Disclosure::Anonymous) {
+        // Forumer signs every anonymous post with a one-time key (review F1),
+        // so it can't be linked to the persona or to other anonymous posts.
+        // The key is thrown away after signing.
+        const SecretBytes oneTime = forumer::crypto::randomSecret(forumer::crypto::kSeedBytes);
+        auto keys = forumer::crypto::signingKeyPairFromSeed(oneTime);
+        if (!keys) return fail("Could not make a one-time key.");
+        persona->keys = std::move(*keys);
+    }
     int powBits = defaultPow(*disclosure);
     if (req.contains("powBits")) {
         if (!req["powBits"].is_number_integer()) return fail("Bad proof-of-work setting.");
@@ -387,6 +409,28 @@ std::string decode(const json& req) {
                                           : "That message is not a Forumer post.");
     if (decoded.message->type == sync::MessageType::Post && decoded.message->post) {
         return succeed(json{{"type", "post"}, {"post", postJson(*decoded.message->post)}});
+    }
+    // Forumer 0.2.4+ also sends image messages on the forum topic. They must
+    // not be read as digests: an empty "have" would ask us to re-send everything.
+    if (decoded.message->type == sync::MessageType::Preview) {
+        const sync::PreviewPart& part = decoded.message->preview;
+        return succeed(json{{"type", "preview"},
+                            {"postId", part.postId},
+                            {"index", part.index},
+                            {"part", part.part},
+                            {"parts", part.parts},
+                            {"signatureHex", forumer::toHex(part.signature)},
+                            {"dataBase64", b64(part.data)}});
+    }
+    if (decoded.message->type == sync::MessageType::MediaAsk) {
+        return succeed(json{{"type", "mask"}, {"cid", decoded.message->media.cid}});
+    }
+    if (decoded.message->type == sync::MessageType::MediaHere) {
+        const sync::MediaHint& hint = decoded.message->media;
+        return succeed(json{{"type", "mhere"}, {"cid", hint.cid}, {"peer", hint.peer}, {"addrs", hint.addrs}});
+    }
+    if (decoded.message->type != sync::MessageType::Digest && decoded.message->type != sync::MessageType::Range) {
+        return fail("That message is not a Forumer post.");
     }
     const sync::Digest& digest = decoded.message->digest;
     const char* type = decoded.message->type == sync::MessageType::Range ? "range" : "digest";
@@ -491,10 +535,14 @@ std::string dispatch(const json& req) {
     if (op == "acceptTimestamp") return timestampOk(req);
     if (op == "withinLimit") return limit(req);
     if (op == "historyStart") return historyStart(req);
+    if (auto handled = sessionCall(op, req)) return *handled;
+    if (auto handled = storageCall(op, req)) return *handled;
     return fail("The Forumer engine does not know that request.");
 }
 
-}  // namespace
+}  // namespace detail
+
+using namespace detail;
 
 std::string call(std::string_view request) {
     ensureCrypto();

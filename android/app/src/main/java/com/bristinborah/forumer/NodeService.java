@@ -1,4 +1,4 @@
-package dev.logos.forumermobile;
+package com.bristinborah.forumer;
 
 import android.app.Service;
 import android.content.Intent;
@@ -33,6 +33,14 @@ public class NodeService extends Service {
                 note(project, "runtime process ready");
                 writeCerts(new File(project, "certs.pem"));
                 Os.setenv("FORUMER_ENGINE", new File(getApplicationInfo().nativeLibraryDir, "libforumer_engine.so").getAbsolutePath(), true);
+                // The storage node (full pictures and videos), when this build
+                // has it: loaded here so the engine finds it when Node loads
+                // the engine. Builds without it run as before.
+                try {
+                    System.loadLibrary("storage");
+                } catch (UnsatisfiedLinkError absent) {
+                    note(project, "no storage node in this build");
+                }
                 ran = NodeRuntime.start(project.getAbsolutePath(), token, tmp.getAbsolutePath());
                 if (ran) note(project, "The runtime stopped.");
             } catch (Throwable error) {
